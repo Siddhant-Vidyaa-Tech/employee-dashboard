@@ -4819,7 +4819,7 @@ function EmployeeDashboard({onLogout,role='employee', email}){
             {page === 'PM_Reports' && <PMReportsModule currentUser={currentUser} />}
             {page === 'PM_AuditLogs' && <PMAuditLogsModule />}
           </div>
-        ) : page==='QA' ? <QAModule/> : page==='Production' ? <ProductionModule currentUser={currentUser}/> : page==='Attendance' ? <AttendanceModule currentUser={currentUser}/> : page==='Grievances' ? <GrievancesModule currentUser={currentUser}/> : page==='Payslips' ? <PayslipsModule currentUser={currentUser}/> : (
+        ) : page==='QA' ? <QAModule currentUser={currentUser}/> : page==='Production' ? <ProductionModule currentUser={currentUser}/> : page==='Attendance' ? <AttendanceModule currentUser={currentUser}/> : page==='Grievances' ? <GrievancesModule currentUser={currentUser}/> : page==='Payslips' ? <PayslipsModule currentUser={currentUser}/> : (
           <div className="employee-content">
             {(isQC || isPM)&&<><div className="qc-dashboard-title"><div><span>QUALITY CONTROL OVERVIEW</span><h2>Today’s review queue</h2></div><button onClick={()=>setPage('QA')}>Open QA workspace <ArrowUpRight/></button></div><QASummary records={getQARecords()}/></>}
             <section className="employee-hero">
