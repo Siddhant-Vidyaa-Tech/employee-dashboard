@@ -1,94 +1,97 @@
 const mongoose = require("mongoose");
+const validator = require("validator");
+
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidDateOnly(value) {
+  if (typeof value !== "string" || !DATE_ONLY_PATTERN.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function joiningDateOnly(value) {
+  if (!(value instanceof Date) || Number.isNaN(value.valueOf())) return null;
+  // joiningDate is an existing BSON Date (an instant); compare its UTC calendar day
+  // with the date-only employmentEndDate without assuming a business timezone.
+  return value.toISOString().slice(0, 10);
+}
 
 const employeeSchema = new mongoose.Schema(
-{
-    employeeId: {
-        type: String,
-        required: true,
-        unique: true
-    },
+  {
+    // Existing business identifier, not a MongoDB reference. Preserve its meaning.
+    employeeId: { type: String, required: true, trim: true },
+    firstName: { type: String, required: true, trim: true },
+    lastName: { type: String, required: true, trim: true },
 
-    firstName: {
-        type: String,
-        required: true
-    },
-
-    lastName: {
-        type: String,
-        required: true
-    },
-
+    // Work email remains distinct from User.emailNormalized and retains email_1.
     email: {
-        type: String,
-        required: true,
-        unique: true
+      type: String,
+      required: true,
+      validate: {
+        validator: (value) => typeof value === "string" && validator.isEmail(value),
+        message: "Employee.email must be a valid work email",
+      },
     },
-
     phone: String,
 
-    password: {
-        type: String,
-        required: true
-    },
-
+    // Legacy fields retained for compatibility; no new workflow should write these.
+    password: { type: String, select: false, immutable: true },
     role: {
-        type: String,
-        enum: [
-            "Admin",
-            "HR",
-            "Project Manager",
-            "QC",
-            "Employee"
-        ],
-        default: "Employee"
+      type: String,
+      enum: ["Admin", "HR", "Project Manager", "QC", "Employee"],
+      immutable: true,
     },
+    salary: { type: Number, immutable: true },
+    status: { type: String, enum: ["Active", "Inactive", "Resigned"], immutable: true },
 
-    department: {
-        type: String
+    // Canonical optional link. The partial unique index applies only to BSON ObjectIds.
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    employmentStatus: String,
+    verificationStatus: String,
+    joiningDate: Date,
+    // Date-only YYYY-MM-DD. Requiredness for formally-ended status awaits approved values.
+    employmentEndDate: {
+      type: String,
+      validate: [isValidDateOnly, "employmentEndDate must be a valid YYYY-MM-DD date"],
     },
-
-    designation: {
-        type: String
-    },
-
-    reportingManager: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Employee"
-    },
-
-    joiningDate: {
-        type: Date
-    },
-
-    salary: {
-        type: Number,
-        default: 0
-    },
-
+    department: String,
+    designation: String,
+    // Legacy reference is read-only; do not copy, dual-write, or reconcile values here.
+    reportingManager: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", immutable: true },
+    // Canonical manager reference for future writes.
+    reportingManagerId: { type: mongoose.Schema.Types.ObjectId, ref: "Employee" },
+    workingCalendarId: { type: mongoose.Schema.Types.ObjectId, ref: "WorkingCalendar" },
     employmentType: {
-        type: String,
-        enum: [
-            "Permanent",
-            "Contract",
-            "Intern",
-            "Freelancer"
-        ],
-        default: "Permanent"
+      type: String,
+      enum: ["Permanent", "Contract", "Intern", "Freelancer"],
     },
+  },
+  {
+    timestamps: true,
+    strict: true,
+    collection: "employees",
+    autoIndex: false,
+    autoCreate: false,
+  }
+);
 
-    status: {
-        type: String,
-        enum: [
-            "Active",
-            "Inactive",
-            "Resigned"
-        ],
-        default: "Active"
-    }
+employeeSchema.path("employmentEndDate").validate(function validateEmploymentDates(endDate) {
+  if (!endDate || !this.joiningDate) return true;
+  const startDate = joiningDateOnly(this.joiningDate);
+  return startDate !== null && endDate >= startDate;
+}, "employmentEndDate cannot precede joiningDate");
 
-},
-{
-    timestamps: true
-});
+// Preserve the existing model-level unique constraints. No automatic index creation.
+employeeSchema.index({ employeeId: 1 }, { unique: true, name: "employeeId_1" });
+employeeSchema.index({ email: 1 }, { unique: true, name: "email_1" });
+employeeSchema.index(
+  { userId: 1 },
+  {
+    unique: true,
+    name: "userId_objectId_unique",
+    partialFilterExpression: { userId: { $type: "objectId" } },
+  }
+);
 
-module.exports = mongoose.model("Employee", employeeSchema);
+module.exports = mongoose.models.Employee || mongoose.model("Employee", employeeSchema);
+module.exports.isValidDateOnly = isValidDateOnly;

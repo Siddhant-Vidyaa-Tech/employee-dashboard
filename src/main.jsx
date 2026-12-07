@@ -1,3 +1,5 @@
+import LoginPage from "./components/LoginPage";
+import { api, ApiError } from "./lib/apiClient";
 import React, { useMemo, useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -28,14 +30,14 @@ const projects = [
 export function getEmployees() {
   const data = localStorage.getItem('vidyaatech-employees');
   const seed = [
-    { id: 'EMP-0142', name: 'Aarav Mehta', role: 'Senior Associate', email: 'employee@vidyaatech.com', project: 'Atlas Data Labelling', department: 'Data Operations', baseSalary: 28000, joinedDate: '2025-03-15', dob: '1995-06-12', phone: '9876543210', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'AM', tint: '#e9e5ff', password: 'employee123', output: 432, target: 450, score: 96, lag: 18 },
-    { id: 'EMP-0143', name: 'Priya Nair', role: 'Quality Analyst', email: 'priya@vidyaatech.com', project: 'Nimbus Validation', department: 'Quality Assurance', baseSalary: 30000, joinedDate: '2025-04-10', dob: '1996-08-21', phone: '9876543211', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'PN', tint: '#dff7ee', password: 'employee123', output: 476, target: 450, score: 106, lag: 0 },
-    { id: 'EMP-0144', name: 'Rohan Das', role: 'Associate', email: 'rohan@vidyaatech.com', project: 'Orion Catalog Audit', department: 'Data Operations', baseSalary: 24000, joinedDate: '2025-05-18', dob: '1997-11-05', phone: '9876543212', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'RD', tint: '#fff0d5', password: 'employee123', output: 382, target: 450, score: 85, lag: 96 },
-    { id: 'EMP-0145', name: 'Kavya Iyer', role: 'Team Lead', email: 'kavya@vidyaatech.com', project: 'Atlas Data Labelling', department: 'Data Operations', baseSalary: 45000, joinedDate: '2024-10-01', dob: '1992-04-20', phone: '9876543213', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'KI', tint: '#e4efff', password: 'employee123', output: 458, target: 450, score: 102, lag: 0 },
-    { id: 'EMP-0146', name: 'Dev Malhotra', role: 'Associate', email: 'dev@vidyaatech.com', project: 'Quartz Transcription', department: 'Data Operations', baseSalary: 24000, joinedDate: '2025-06-01', dob: '1998-02-11', phone: '9876543214', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'DM', tint: '#ffe4e8', password: 'employee123', output: 354, target: 400, score: 89, lag: 142 },
-    { id: 'EMP-0140', name: 'Neha Kapoor', role: 'Quality Analyst', email: 'qc@vidyaatech.com', project: 'Nimbus Validation', department: 'Quality Control', baseSalary: 32000, joinedDate: '2024-06-15', dob: '1993-09-09', phone: '9876543215', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'NK', tint: '#e8efff', password: 'qc123', output: 0, target: 450, score: 0, lag: 0 },
-    { id: 'EMP-0101', name: 'Anjali Roy', role: 'HR Manager', email: 'hr@vidyaatech.com', project: 'None', department: 'Human Resources', baseSalary: 50000, joinedDate: '2023-01-10', dob: '1988-12-05', phone: '9876543216', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'AR', tint: '#ffe4f0', password: 'hr123', output: 0, target: 450, score: 0, lag: 0 },
-    { id: 'EMP-0102', name: 'Karan Singh', role: 'Project Manager', email: 'pm@vidyaatech.com', project: 'None', department: 'Data Operations', baseSalary: 55000, joinedDate: '2023-05-15', dob: '1989-10-15', phone: '9876543217', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'KS', tint: '#e4efff', password: 'pm123', output: 0, target: 450, score: 0, lag: 0 }
+    { id: 'EMP-0142', name: 'Aarav Mehta', role: 'Senior Associate', email: 'employee@vidyaatech.com', project: 'Atlas Data Labelling', department: 'Data Operations', baseSalary: 28000, joinedDate: '2025-03-15', dob: '1995-06-12', phone: '9876543210', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'AM', tint: '#e9e5ff', output: 432, target: 450, score: 96, lag: 18 },
+    { id: 'EMP-0143', name: 'Priya Nair', role: 'Quality Analyst', email: 'priya@vidyaatech.com', project: 'Nimbus Validation', department: 'Quality Assurance', baseSalary: 30000, joinedDate: '2025-04-10', dob: '1996-08-21', phone: '9876543211', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'PN', tint: '#dff7ee', output: 476, target: 450, score: 106, lag: 0 },
+    { id: 'EMP-0144', name: 'Rohan Das', role: 'Associate', email: 'rohan@vidyaatech.com', project: 'Orion Catalog Audit', department: 'Data Operations', baseSalary: 24000, joinedDate: '2025-05-18', dob: '1997-11-05', phone: '9876543212', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'RD', tint: '#fff0d5', output: 382, target: 450, score: 85, lag: 96 },
+    { id: 'EMP-0145', name: 'Kavya Iyer', role: 'Team Lead', email: 'kavya@vidyaatech.com', project: 'Atlas Data Labelling', department: 'Data Operations', baseSalary: 45000, joinedDate: '2024-10-01', dob: '1992-04-20', phone: '9876543213', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'KI', tint: '#e4efff', output: 458, target: 450, score: 102, lag: 0 },
+    { id: 'EMP-0146', name: 'Dev Malhotra', role: 'Associate', email: 'dev@vidyaatech.com', project: 'Quartz Transcription', department: 'Data Operations', baseSalary: 24000, joinedDate: '2025-06-01', dob: '1998-02-11', phone: '9876543214', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'DM', tint: '#ffe4e8', output: 354, target: 400, score: 89, lag: 142 },
+    { id: 'EMP-0140', name: 'Neha Kapoor', role: 'Quality Analyst', email: 'qc@vidyaatech.com', project: 'Nimbus Validation', department: 'Quality Control', baseSalary: 32000, joinedDate: '2024-06-15', dob: '1993-09-09', phone: '9876543215', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'NK', tint: '#e8efff', output: 0, target: 450, score: 0, lag: 0 },
+    { id: 'EMP-0101', name: 'Anjali Roy', role: 'HR Manager', email: 'hr@vidyaatech.com', project: 'None', department: 'Human Resources', baseSalary: 50000, joinedDate: '2023-01-10', dob: '1988-12-05', phone: '9876543216', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'AR', tint: '#ffe4f0', output: 0, target: 450, score: 0, lag: 0 },
+    { id: 'EMP-0102', name: 'Karan Singh', role: 'Project Manager', email: 'pm@vidyaatech.com', project: 'None', department: 'Data Operations', baseSalary: 55000, joinedDate: '2023-05-15', dob: '1989-10-15', phone: '9876543217', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'KS', tint: '#e4efff', output: 0, target: 450, score: 0, lag: 0 }
   ];
   if (data) {
     const list = JSON.parse(data);
@@ -1012,13 +1014,13 @@ function AdminUserManagement() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [form, setForm] = useState({
-    name: '', email: '', role: '', department: '', baseSalary: 25000, password: '', status: 'Verified'
+    name: '', email: '', role: '', department: '', baseSalary: 25000, status: 'Verified'
   });
 
   const openNewUser = () => {
     setSelectedUser(null);
     setForm({
-      name: '', email: '', role: 'Employee', department: 'Data Operations', baseSalary: 24000, password: 'password123', status: 'Verified'
+      name: '', email: '', role: 'Employee', department: 'Data Operations', baseSalary: 24000, status: 'Verified'
     });
     setModalOpen(true);
   };
@@ -1031,7 +1033,6 @@ function AdminUserManagement() {
       role: user.role === 'Associate' || user.role === 'Senior Associate' || user.role === 'Team Lead' || user.role === 'Employee' ? 'Employee' : user.role === 'Quality Analyst' || user.role === 'QC' ? 'QC' : user.role === 'HR Manager' || user.role === 'HR' ? 'HR' : user.role,
       department: user.department || 'Data Operations',
       baseSalary: user.baseSalary || 24000,
-      password: user.password || 'employee123',
       status: user.status || 'Verified'
     });
     setModalOpen(true);
@@ -1053,7 +1054,6 @@ function AdminUserManagement() {
             role: form.role,
             department: form.department,
             baseSalary: Number(form.baseSalary),
-            password: form.password,
             status: form.status
           };
         }
@@ -1067,7 +1067,6 @@ function AdminUserManagement() {
         role: form.role,
         department: form.department,
         baseSalary: Number(form.baseSalary),
-        password: form.password,
         status: form.status,
         joinedDate: new Date().toISOString().slice(0, 10),
         documents: {},
@@ -1787,39 +1786,7 @@ const demoAttendance = {
   1:'present',2:'present',3:'present',4:'present',5:'leave',6:'off',7:'off',8:'present',9:'present',10:'present',11:'half',12:'present',13:'off',14:'off',15:'present',16:'present',17:'present',18:'present',19:'present',22:'event',24:'work'
 };
 
-function Login({ onLogin }) {
-  const [email,setEmail]=useState('employee@vidyaatech.com'); const [password,setPassword]=useState('employee123');
-  const [show,setShow]=useState(false); const [error,setError]=useState(''); const [loading,setLoading]=useState(false);
-  const submit=(e)=>{
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    setTimeout(()=>{
-      const list = getEmployees();
-      const matched = list.find(emp => emp.email === email && (emp.password || 'employee123') === password);
-      if (matched) {
-        if (matched.status === 'Pending Verification') {
-          setError('Your profile is pending document verification by HR.');
-          setLoading(false);
-        } else if (matched.status === 'Terminated') {
-          setError('Access denied. This employee account has been terminated.');
-          setLoading(false);
-        } else {
-          onLogin(matched.role === 'HR Manager' ? 'hr' : matched.role === 'Quality Analyst' ? 'qc' : matched.role === 'Project Manager' ? 'pm' : 'employee', email);
-        }
-      } else if (email === 'admin@vidyaatech.com' && password === 'admin123') {
-        onLogin('admin', email);
-      } else {
-        setError('The email or password is incorrect.');
-        setLoading(false);
-      }
-    }, 550);
-  };
-  return <div className="auth-shell"><section className="auth-art"><div className="auth-brand"><div className="brand-mark"><TrendingUp/></div><div><b>Vidyaatech</b><span>Operations Hub</span></div></div><div className="art-copy"><span className="secure-label"><ShieldCheck size={15}/> Secure employee workspace</span><h1>Your work.<br/>Your progress.<br/><em>All in one place.</em></h1><p>Track projects, attendance, performance and pay with clarity.</p></div><div className="art-stats"><div><b>52+</b><span>Team members</span></div><div><b>93.4%</b><span>Target achieved</span></div><div><b>12</b><span>Active projects</span></div></div><div className="art-orb one"/><div className="art-orb two"/></section>
-    <section className="login-panel"><div className="login-box"><div className="mobile-auth-brand"><div className="brand-mark"><TrendingUp/></div><b>Vidyaatech</b></div><span className="eyebrow">EMPLOYEE PORTAL</span><h2>Welcome back</h2><p>Sign in with your assigned work credentials.</p><form onSubmit={submit}><label>Work email</label><div className="auth-input"><Mail size={18}/><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></div><div className="password-label"><label>Password</label><button type="button">Forgot password?</button></div><div className="auth-input"><LockKeyhole size={18}/><input type={show?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" onClick={()=>setShow(!show)}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>{error&&<div className="login-error"><CircleAlert size={16}/>{error}</div>}<button className="login-button" disabled={loading}>{loading?'Signing in…':'Sign in securely'} {!loading&&<ArrowUpRight size={18}/>}</button></form><div className="demo-note"><b>Demo access</b><span>Employee: employee@vidyaatech.com / employee123</span><span>QC: qc@vidyaatech.com / qc123</span><span>HR: hr@vidyaatech.com / hr123</span><span>PM: pm@vidyaatech.com / pm123</span><span>Admin: admin@vidyaatech.com / admin123</span></div><small className="privacy"><LockKeyhole size={12}/> Your information is encrypted and securely stored.</small></div></section></div>
-}
 
-const requiredDocs = ['Resume / CV','Educational certificates','Degree certificates','Identity proof'];
 function Registration({ onComplete, onLogout }) {
   const [form,setForm]=useState({name:'Aarav Mehta',father:'',mother:'',address:'',dob:'',phone:'',email:'employee@vidyaatech.com',role:'',subject:'',qualification:'',add1:'',add2:'',add3:''});
   const [files,setFiles]=useState({}); const [errors,setErrors]=useState({});
@@ -2164,7 +2131,7 @@ function OnboardingSelfRegistration() {
   const activeLink = links.find(l => l.token === token && l.status === 'Active');
   
   const [form, setForm] = useState({
-    name: '', email: '', password: '', father: '', mother: '', address: '', dob: '', phone: '',
+    name: '', email: '', father: '', mother: '', address: '', dob: '', phone: '',
     role: activeLink?.role || '', subject: '', qualification: '', add1: '', add2: '', add3: ''
   });
   
@@ -2237,7 +2204,6 @@ function OnboardingSelfRegistration() {
         id: 'EMP-' + Math.floor(Math.random() * 9000 + 1000),
         name: form.name,
         email: form.email.toLowerCase(),
-        password: form.password,
         role: form.role,
         project: 'None',
         department: 'Data Operations',
@@ -4875,35 +4841,144 @@ function EmployeeDashboard({onLogout,role='employee', email}){
   );
 }
 
-function Root(){
-  const [session,setSession]=useState(()=>sessionStorage.getItem('vidyaatech-session'));
-  const [email,setEmail]=useState(()=>sessionStorage.getItem('vidyaatech-email') || '');
-  const [complete,setComplete]=useState(()=>localStorage.getItem('vidyaatech-profile')==='complete');
-  
-  const login=(role, userEmail)=>{
-    sessionStorage.setItem('vidyaatech-session',role);
-    sessionStorage.setItem('vidyaatech-email',userEmail);
-    setSession(role);
-    setEmail(userEmail);
-  };
-  const logout=()=>{
-    sessionStorage.removeItem('vidyaatech-session');
-    sessionStorage.removeItem('vidyaatech-email');
-    setSession(null);
-    setEmail('');
-  };
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const registerToken = urlParams.get('register');
-
-  if (registerToken) {
-    return <OnboardingSelfRegistration />;
-  }
-
-  if(!session)return <Login onLogin={login}/>;
-  if(session==='admin')return <AdminApp onLogout={logout}/>;
-  if(session==='employee'&&!complete)return <Registration onComplete={()=>setComplete(true)} onLogout={logout}/>;
-  return <EmployeeDashboard role={session} email={email} onLogout={logout}/>;
+function normalizeRole(role) {
+  const normalized = String(role || '').trim().toLowerCase();
+  if (normalized === 'project manager') return 'pm';
+  if (normalized === 'quality control') return 'qc';
+  return normalized;
 }
 
+function Root() {
+  const [authStatus, setAuthStatus] = useState('checking');
+  const [currentUser, setCurrentUser] = useState(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [profileComplete, setProfileComplete] = useState(() => localStorage.getItem('vidyaatech-profile') === 'complete');
+  const registerToken = new URLSearchParams(window.location.search).get('register');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedRole = normalizeRole(params.get('devRole'));
+    const allowedRoles = ['admin', 'hr', 'pm', 'qc', 'employee'];
+    const devPreviewEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEV_ROLE_PREVIEW === 'true';
+
+    if (devPreviewEnabled && allowedRoles.includes(requestedRole)) {
+      setCurrentUser({ role: requestedRole, email: '', profileComplete: true, developmentPreview: true });
+      setAuthStatus('authenticated');
+      console.info('[DEV PREVIEW] Dashboard role preview is enabled; this is not authentication.');
+      return undefined;
+    }
+
+    let active = true;
+    api.get('/api/auth/me')
+      .then((result) => {
+        if (!active) return;
+        const user = result?.user || result;
+        const role = normalizeRole(user?.role);
+        if (!user || !allowedRoles.includes(role)) {
+          setCurrentUser(null);
+          setAuthStatus('unauthenticated');
+          return;
+        }
+        setCurrentUser({ ...user, role });
+        setAuthStatus('authenticated');
+      })
+      .catch((error) => {
+        if (!active) return;
+        setCurrentUser(null);
+        setAuthStatus('unauthenticated');
+        if (!(error instanceof ApiError && error.status === 401)) {
+          setAuthError('We could not check your session. Please sign in or try again.');
+        }
+      });
+
+    const handleUnauthorized = () => {
+      setCurrentUser(null);
+      setAuthStatus('unauthenticated');
+      setPassword('');
+      setAuthError('Your session has expired. Please sign in again.');
+    };
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    return () => {
+      active = false;
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
+    };
+  }, []);
+
+  const handleLogin = async () => {
+    setAuthError('');
+    if (!email.trim() || !password) {
+      setAuthError('Enter your work email and password to continue.');
+      return;
+    }
+    setAuthStatus('submitting');
+    try {
+      const result = await api.post('/api/auth/login', { email: email.trim(), password });
+      const user = result?.user || result;
+      const role = normalizeRole(user?.role);
+      if (!user || !['admin', 'hr', 'pm', 'qc', 'employee'].includes(role)) {
+        throw new ApiError('The server returned an invalid account response.', { code: 'INVALID_USER' });
+      }
+      setCurrentUser({ ...user, role });
+      setPassword('');
+      setAuthStatus('authenticated');
+    } catch (error) {
+      setAuthStatus('unauthenticated');
+      setPassword('');
+      setAuthError(error instanceof ApiError && error.status === 401
+        ? 'The email or password was not accepted.'
+        : error instanceof ApiError && (error.status === 404 || error.status === 405)
+          ? 'Server authentication is not available yet.'
+          : error?.message || 'Sign in failed. Please try again.');
+    }
+  };
+
+  const logout = async () => {
+    const isDevPreview = currentUser?.developmentPreview;
+    setCurrentUser(null);
+    setPassword('');
+    setEmail('');
+    setAuthError('');
+    setAuthStatus('unauthenticated');
+    if (isDevPreview) {
+      const params = new URLSearchParams(window.location.search);
+      params.delete('devRole');
+      const query = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+      return;
+    }
+    try {
+      await api.post('/api/auth/logout');
+    } catch {
+      // Clear the local view even when the server is unavailable; the server session expires independently.
+    }
+  };
+
+  if (registerToken) return <OnboardingSelfRegistration />;
+
+  if (authStatus !== 'authenticated' || !currentUser) {
+    return (
+      <LoginPage
+        email={email}
+        password={password}
+        setEmail={setEmail}
+        setPassword={setPassword}
+        showPassword={showPassword}
+        setShowPassword={setShowPassword}
+        checkingSession={authStatus === 'checking'}
+        loading={authStatus === 'checking' || authStatus === 'submitting'}
+        error={authError}
+        onLogin={handleLogin}
+      />
+    );
+  }
+
+  if (currentUser.role === 'admin') return <AdminApp onLogout={logout} />;
+  if (currentUser.role === 'employee' && (currentUser.profileComplete ?? profileComplete) === false) {
+    return <Registration onComplete={() => { setProfileComplete(true); setCurrentUser({ ...currentUser, profileComplete: true }); }} onLogout={logout} />;
+  }
+  return <EmployeeDashboard role={currentUser.role} email={currentUser.email || ''} onLogout={logout} />;
+}
 createRoot(document.getElementById('root')).render(<Root/>);
