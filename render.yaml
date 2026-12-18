@@ -1,0 +1,58 @@
+# EMS Staging — Render Web Service Configuration
+# File: render.yaml
+# Status: Prepared for Director review (not yet provisioned)
+# Classification: Internal — contains no secrets
+
+services:
+  - type: web
+    name: ems-staging-backend
+    runtime: node
+    region: oregon
+    branch: ems-cloudflare-deployment
+    rootDir: server
+    buildCommand: "npm install"
+    startCommand: "node server.js"
+    envVars:
+      - key: NODE_ENV
+        value: staging
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: ems_staging
+      - key: SESSION_TTL_SECONDS
+        value: "28800"
+      - key: SESSION_COOKIE_NAME
+        value: ems_session_staging
+      - key: SESSION_COOKIE_SECRET
+        sync: false
+      - key: LOGIN_RATE_LIMIT
+        value: "5"
+      - key: LOGIN_WINDOW_MS
+        value: "900000"
+      - key: LOGIN_RETRY_AFTER_SECONDS
+        value: "900"
+      - key: CORS_ORIGINS
+        value: https://staging-ems.vidyaa-tech.com
+      - key: RATE_LIMIT_SECRET
+        sync: false
+      - key: PUBLIC_APP_URL
+        value: https://staging-ems.vidyaa-tech.com
+      - key: SECURITY_EMAIL_ENDPOINT
+        sync: false
+      - key: SECURITY_EMAIL_API_KEY
+        sync: false
+      - key: EMS_ACCOUNT_PROVISIONING_ENABLED
+        value: false
+      - key: EMS_INVITED_ACCOUNT_STATUS
+        value: ""
+      - key: VITE_ENABLE_DEV_ROLE_PREVIEW
+        value: false
+
+# Note: sync: false means the value must be set manually in Render dashboard
+# and will not be synced from Git. This prevents accidental secret exposure.
+
+# Health check: GET / returns "Employee Dashboard API Running..."
+# Render will automatically use the port from PORT environment variable
+
+# Free tier note: Service will sleep after ~15 minutes of inactivity.
+# First request after sleep may take 10-30 seconds (cold start).

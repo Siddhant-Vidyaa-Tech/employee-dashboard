@@ -13,8 +13,11 @@ function LoginPage({
   setShowPassword,
   checkingSession,
   loading,
+  authEnabled = true,
   error,
-  onLogin
+  notice,
+  onLogin,
+  onForgotPassword
 }) {
 
   return (
@@ -77,6 +80,19 @@ function LoginPage({
             Sign in with your assigned work credentials.
           </p>
 
+          {notice && (
+            <div className="security-message" role="status">
+              <ShieldCheck aria-hidden="true" className="security-icon" />
+              <span>{notice}</span>
+            </div>
+          )}
+
+          {!authEnabled && (
+            <div className="login-error" role="status">
+              Employee sign-in is temporarily unavailable while the secure access service is being prepared. Please check back soon.
+            </div>
+          )}
+
           {
             error && (
               <div className="login-error">
@@ -99,9 +115,10 @@ function LoginPage({
 
               <input
                 type="email"
-                placeholder="employee@vidyaatech.com"
+                placeholder="name@example.invalid"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={!authEnabled}
               />
 
             </div>
@@ -121,6 +138,8 @@ function LoginPage({
               <button
                 type="button"
                 className="forgot-link"
+                disabled={!authEnabled || !onForgotPassword || loading}
+                onClick={onForgotPassword}
               >
                 Forgot Password?
               </button>
@@ -134,13 +153,16 @@ function LoginPage({
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={!authEnabled}
               />
 
               <button
                 type="button"
                 className="eye-button"
+                disabled={!authEnabled}
                 onClick={() =>
                   setShowPassword(!showPassword)
                 }
@@ -159,7 +181,7 @@ function LoginPage({
             className="login-button"
             type="button"
             onClick={onLogin}
-            disabled={loading}
+            disabled={!authEnabled || loading}
           >
             {loading ? (
               checkingSession ? "Checking session…" : "Signing in..."
@@ -178,7 +200,9 @@ function LoginPage({
             <ShieldCheck aria-hidden="true" className="security-icon" />
 
             <span>
-              Your information is encrypted and securely stored.
+              {authEnabled
+                ? 'Your sign-in is protected by a secure server session.'
+                : 'Sign-in is unavailable. No account information is being submitted.'}
             </span>
 
           </div>

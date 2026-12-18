@@ -12,7 +12,7 @@ test("connectDB explicitly selects ems and disables auto index/collection creati
     },
   };
   const logger = { info() {}, error() {} };
-  await connectDB({ mongooseClient: client, env: { MONGODB_URI: "mongodb://test.invalid" }, logger });
+  await connectDB({ mongooseClient: client, env: { NODE_ENV: "production", MONGODB_URI: "mongodb://test.invalid" }, logger });
   assert.equal(received.uri, "mongodb://test.invalid");
   assert.deepEqual(received.options, { dbName: "ems", autoIndex: false, autoCreate: false });
 });
@@ -21,7 +21,7 @@ test("connectDB rejects missing configuration without logging a value", async ()
   const logged = [];
   const client = { async connect() { assert.fail("must not connect"); } };
   await assert.rejects(
-    connectDB({ mongooseClient: client, env: {}, logger: { error(...args) { logged.push(args); } } }),
+    connectDB({ mongooseClient: client, env: { NODE_ENV: "production" }, logger: { error(...args) { logged.push(args); } } }),
     { code: "MONGODB_URI_MISSING" }
   );
   assert.equal(JSON.stringify(logged).includes("mongodb://"), false);

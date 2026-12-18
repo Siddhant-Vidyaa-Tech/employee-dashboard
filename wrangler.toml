@@ -1,0 +1,33 @@
+# Non-production Cloudflare Workers configuration for EMS login rate limiter.
+# DO NOT use this file for production Cloudflare configuration.
+# Binding values must be configured in the non-production Cloudflare environment
+# separately; this file only declares the binding names.
+
+name = "ems-login-rate-limiter"
+main = "server/worker/index.js"
+compatibility_date = "2024-01-01"
+
+[env.staging]
+name = "ems-login-rate-limiter-staging"
+main = "server/worker/index.js"
+compatibility_date = "2024-01-01"
+
+# Non-production rate limiter bindings. These must be created as Rate Limiter
+# bindings in the non-production Cloudflare Worker environment and bound to
+# the names below. Actual rate-limiter instances are provisioned separately
+# in the Cloudflare dashboard (or via wrangler) and must not reference
+# production resources.
+[[env.staging.rate_limiter_bindings]]
+binding = "EMS_LOGIN_IP_LIMITER"
+name = "ems-login-ip-limiter"
+
+[[env.staging.rate_limiter_bindings]]
+binding = "EMS_LOGIN_ACCOUNT_LIMITER"
+name = "ems-login-account-limiter"
+
+# Login rate-limit policy (non-production): 5 attempts per 15-minute window,
+# matching server/middleware/loginRateLimit.js defaults.
+[env.staging.vars]
+LOGIN_RATE_LIMIT = "5"
+LOGIN_WINDOW_MS = "900000"
+LOGIN_RETRY_AFTER_SECONDS = "900"

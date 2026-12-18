@@ -38,7 +38,7 @@ function parseMongoUri(uri) {
     throw new Error("TEST_MONGODB_URI must use a MongoDB scheme");
   }
   const databaseName = decodeURIComponent(parsed.pathname.split("/").filter(Boolean)[0] || "");
-  if (databaseName === "ems") throw new Error("Refusing to connect to the protected ems database");
+  if (databaseName === "ems") {throw new Error("Refusing to connect to the protected ems database");}
   if (databaseName !== REQUIRED_TEST_DATABASE) {
     throw new Error(`Test database must be ${REQUIRED_TEST_DATABASE}`);
   }
@@ -105,7 +105,7 @@ function assertReadOnlyMetadataPrivileges(authInfo, databaseName) {
     }
   }
   for (const action of METADATA_READ_ACTIONS) {
-    if (!granted.has(action)) throw new Error("Test account is missing required metadata read privileges");
+    if (!granted.has(action)) {throw new Error("Test account is missing required metadata read privileges");}
   }
   return true;
 }
@@ -131,7 +131,7 @@ function assertTestWritePrivileges(authInfo, databaseName) {
     }
   }
   for (const action of ["listCollections", "listIndexes", "insert", "remove", "createIndex"]) {
-    if (!granted.has(action)) throw new Error("Integration test account is missing a required test privilege");
+    if (!granted.has(action)) {throw new Error("Integration test account is missing a required test privilege");}
   }
   return true;
 }
@@ -149,23 +149,23 @@ function validateIntegrationTestMode({ env = process.env } = {}) {
 
 function assertSafePlan(plan) {
   const operations = plan?.operations;
-  if (!Array.isArray(operations)) throw new TypeError("Plan operations must be an array");
+  if (!Array.isArray(operations)) {throw new TypeError("Plan operations must be an array");}
   for (const operation of operations) {
     const serialized = JSON.stringify(operation);
-    if (FORBIDDEN_OPERATION.test(serialized)) throw new Error("Unsafe migration operation rejected");
-    if (operation?.mode !== "report-only") throw new Error("Only report-only migration operations are allowed");
+    if (FORBIDDEN_OPERATION.test(serialized)) {throw new Error("Unsafe migration operation rejected");}
+    if (operation?.mode !== "report-only") {throw new Error("Only report-only migration operations are allowed");}
   }
   return plan;
 }
 
 function stable(value) {
-  if (Array.isArray(value)) return value.map(stable);
-  if (!value || typeof value !== "object") return value;
+  if (Array.isArray(value)) {return value.map(stable);}
+  if (!value || typeof value !== "object") {return value;}
   return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stable(value[key])]));
 }
 
 function indexName(keys, options) {
-  if (options.name) return options.name;
+  if (options.name) {return options.name;}
   return Object.entries(keys).map(([key, direction]) => `${key}_${direction}`).join("_");
 }
 
@@ -195,7 +195,7 @@ function buildStaticReport(modelList = models) {
     for (let j = i + 1; j < plannedIndexes.length; j += 1) {
       const left = plannedIndexes[i];
       const right = plannedIndexes[j];
-      if (left.collection !== right.collection) continue;
+      if (left.collection !== right.collection) {continue;}
       if (left.options.name === right.options.name && !sameIndex(left, right)) {
         indexConflicts.push({ left, right, reason: "duplicate index name with different definitions" });
       } else if (JSON.stringify(stable(left.keys)) === JSON.stringify(stable(right.keys)) && !sameIndex(left, right)) {
@@ -264,14 +264,14 @@ function classifyMetadata(databaseName, collectionMetadata, modelList = models) 
   const conflictingCollections = [];
   for (const name of expectedCollections) {
     const existing = actualCollections.get(name);
-    if (!existing) missingCollections.push(name);
-    else if (existing.type !== "collection") conflictingCollections.push({ name, actualType: existing.type });
-    else existingCollections.push(name);
+    if (!existing) {missingCollections.push(name);}
+    else if (existing.type !== "collection") {conflictingCollections.push({ name, actualType: existing.type });}
+    else {existingCollections.push(name);}
   }
 
   const existingIndexes = [];
   for (const name of actualCollections.keys()) {
-    if (actualCollections.get(name)?.type !== "collection") continue;
+    if (actualCollections.get(name)?.type !== "collection") {continue;}
     const indexes = actualCollections.get(name)?.indexes || [];
     existingIndexes.push(...indexes.map((index) => ({ collection: name, ...index })));
   }
@@ -285,7 +285,7 @@ function classifyMetadata(databaseName, collectionMetadata, modelList = models) 
       const proposed = { key: keys, name: indexName(keys, rawOptions), ...rawOptions };
       const candidates = existingIndexes.filter((index) => index.collection === collection);
       const exact = candidates.find((existing) => sameIndex(existing, proposed));
-      if (exact) continue;
+      if (exact) {continue;}
       const conflict = candidates.find((existing) =>
         existing.name === proposed.name ||
         JSON.stringify(stable(existing.key)) === JSON.stringify(stable(proposed.key))
@@ -338,7 +338,7 @@ async function runReadOnlyMetadataComparison({ env = process.env, args = process
     }
     return classifyMetadata(target.databaseName, withIndexes, modelList);
   } finally {
-    if (connection) await connection.close();
+    if (connection) {await connection.close();}
   }
 }
 

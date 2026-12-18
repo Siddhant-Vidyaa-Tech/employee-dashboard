@@ -4,7 +4,7 @@ const validator = require("validator");
 const ROLES = ["Admin", "HR", "Project Manager", "QC", "Employee"];
 
 function normalizeEmail(value) {
-  if (typeof value !== "string") return value;
+  if (typeof value !== "string") {return value;}
   return value.trim().toLowerCase();
 }
 

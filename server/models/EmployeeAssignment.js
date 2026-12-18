@@ -6,7 +6,7 @@ const DECIMAL_INPUT = /^(?:0|[1-9]\d*)(?:\.\d+)?$/;
 function toDecimal128(value) {
   if (value instanceof mongoose.Types.Decimal128) {
     const text = value.toString();
-    if (!DECIMAL_INPUT.test(text)) throw new Error("target must be a finite nonnegative decimal");
+    if (!DECIMAL_INPUT.test(text)) {throw new Error("target must be a finite nonnegative decimal");}
     return value;
   }
   if (typeof value !== "string" || !DECIMAL_INPUT.test(value)) {
@@ -17,6 +17,8 @@ function toDecimal128(value) {
 
 const employeeAssignmentSchema = new mongoose.Schema(
   {
+    // Human-readable business identifier, separate from MongoDB _id.
+    assignmentId: { type: String, trim: true, immutable: true },
     employeeRecordId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Employee",
@@ -50,6 +52,7 @@ const employeeAssignmentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Decimal128,
       required: true,
       set: toDecimal128,
+      immutable: true,
       validate: {
         validator(value) {
           return value instanceof mongoose.Types.Decimal128 && DECIMAL_INPUT.test(value.toString());
@@ -58,7 +61,11 @@ const employeeAssignmentSchema = new mongoose.Schema(
       },
     },
     unitCode: { type: String, required: true, trim: true },
-    status: { type: String, required: true, enum: ["Active", "Inactive"] },
+    status: { type: String, required: true, enum: ["Scheduled", "Active", "Paused", "Completed", "Cancelled", "Inactive"] },
+    assignedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    endedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    endReason: { type: String, trim: true, maxlength: 500 },
+    supersedesAssignmentId: { type: mongoose.Schema.Types.ObjectId, ref: "EmployeeAssignment" },
   },
   {
     timestamps: true,
@@ -85,6 +92,9 @@ employeeAssignmentSchema.index(
   { employeeRecordId: 1, effectiveStartDate: 1, effectiveEndDate: 1 },
   { name: "employeeRecordId_1_effectiveDates" }
 );
+employeeAssignmentSchema.index({ assignmentId: 1 }, { unique: true, name: "assignmentId_1", partialFilterExpression: { assignmentId: { $type: "string" } } });
+employeeAssignmentSchema.index({ projectId: 1, subProjectId: 1, status: 1, effectiveStartDate: 1 }, { name: "projectId_1_subProjectId_1_status_1_start_1" });
+employeeAssignmentSchema.index({ employeeRecordId: 1, subProjectId: 1, effectiveStartDate: 1, effectiveEndDate: 1, status: 1 }, { name: "employee_subproject_period_status" });
 employeeAssignmentSchema.index(
   { projectId: 1, subProjectId: 1, effectiveStartDate: 1 },
   { name: "projectId_1_subProjectId_1_effectiveStartDate_1" }

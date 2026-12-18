@@ -6,6 +6,7 @@ dist/
 
 # Environment variables
 .env
+.env.staging
 
 # npm cache
 .npm-cache/
@@ -16,3 +17,5 @@ dist/
 # OS files
 Thumbs.db
 .DS_Store
+# Stage3a test credentials
+config/stage3a-test-credentials.env

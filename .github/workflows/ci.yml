@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  push:
+    branches: [staging, main]
+  pull_request:
+    branches: [staging, main]
+
+env:
+  NODE_VERSION: '20'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  ci-lint:
+    name: Lint (backend + frontend)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies (root)
+        run: npm ci
+
+      - name: Install dependencies (server)
+        working-directory: ./server
+        run: npm ci
+
+      - name: Lint backend (server/)
+        run: npx eslint server/
+        working-directory: ./
+
+      - name: Lint frontend (src/)
+        run: npx eslint src/
+
+  ci-build-backend:
+    name: Build backend (syntax check)
+    needs: ci-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies (server)
+        working-directory: ./server
+        run: npm ci
+
+      - name: Syntax check server/server.js
+        run: node --check server/server.js
+        working-directory: ./
+
+      - name: Syntax check server/app.js
+        run: node --check server/app.js
+        working-directory: ./
+
+  ci-build-frontend:
+    name: Build frontend (vite build → dist/)
+    needs: ci-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies (root)
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Upload frontend build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ems-frontend-build
+          path: dist/
+          retention-days: 7
+
+  ci-test-server:
+    name: Test server (ephemeral MongoDB 7)
+    needs: ci-lint
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies (server)
+        working-directory: ./server
+        run: npm ci
+
+      - name: Prepare local test env (.env from .env.example)
+        run: cp server/.env.example server/.env
+        working-directory: ./
+
+      - name: Run server test suite
+        run: node --test server/tests/
+        working-directory: ./
+
+  ci-regression-guard:
+    name: Regression guard (55-pass / 0-fail baseline)
+    needs: ci-test-server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies (server)
+        working-directory: ./server
+        run: npm ci
+
+      - name: Run regression baseline test
+        run: node scripts/ci-regression-verify.cjs
+        working-directory: ./

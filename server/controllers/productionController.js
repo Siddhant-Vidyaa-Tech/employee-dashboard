@@ -1,72 +1,20 @@
-const Production = require("../models/Production");
-const Project = require("../models/Project");
-
-exports.createProduction = async (req, res) => {
-    try {
-
-        const {
-            employee,
-            project,
-            productionDate,
-            productionQuantity,
-            remarks
-        } = req.body;
-
-        // Find Project
-        const projectData = await Project.findById(project);
-
-        if (!projectData) {
-            return res.status(404).json({
-                success: false,
-                message: "Project not found"
-            });
-        }
-
-        const targetQuantity = projectData.defaultDailyTarget;
-
-        // Lag Formula
-        const lag = 1 - (productionQuantity / targetQuantity);
-
-        const bonus = lag < 0 ? Math.abs(lag) : 0;
-
-        const production = await Production.create({
-
-            employee,
-
-            project,
-
-            productionDate,
-
-            productionQuantity,
-
-            targetQuantity,
-
-            lag,
-
-            bonus,
-
-            qcRequired: projectData.qcRequired,
-
-            qcStatus: "Pending",
-
-            approvedQuantity: 0,
-
-            remarks
-
-        });
-
-        res.status(201).json({
-            success: true,
-            message: "Production saved successfully",
-            production
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
-    }
-};
+const { ProductionService } = require("../services/productionService");
+const { hasPermission } = require("../config/permissions");
+const service = new ProductionService();
+const wrap = (fn) => async (req, res, next) => { try { const data = await fn(req); return res.json({ success: true, data }); } catch (e) { return next(e); } };
+exports.myAssignments = wrap((req) => service.assignments(req.auth));
+exports.myRecords = wrap((req) => service.list(req.auth, req.query));
+exports.create = async (req,res,next) => { try { return res.status(201).json({success:true,data:await service.create(req.body,req.auth)}); } catch(e) { next(e); } };
+exports.read = wrap(async (req) => { const employee=await service.repository.findEmployeeByUserId(req.auth.userId); const record=employee&&await service.repository.detail(req.params.id,employee._id); if(!record) {throw Object.assign(new Error("Production record not found."),{status:404,code:"NOT_FOUND"});} return record; });
+exports.update = wrap((req) => service.updateDraft(req.params.id,req.body,req.auth));
+exports.submit = wrap((req) => service.submit(req.params.id,req.auth));
+exports.resubmit = wrap((req) => service.submit(req.params.id,req.auth));
+exports.approve = async (req, res, next) => { try { return res.json({ success: true, data: await service.approve(req.params.id, req.auth, req.body.approvedQuantity) }); } catch (e) { return next(e); } };
+exports.reject = async (req, res, next) => { try { return res.json({ success: true, data: await service.reject(req.params.id, req.auth, req.body.reason) }); } catch (e) { return next(e); } };
+exports.partialApprove = async (req, res, next) => { try { return res.json({ success: true, data: await service.partialApprove(req.params.id, req.auth, req.body.approvedQuantity, req.body.reason) }); } catch (e) { return next(e); } };
+exports.queue = async (req, res, next) => { try { return res.json({ success: true, data: await service.queue(req.query.status, req.query.page, req.query.limit) }); } catch (e) { return next(e); } };
+exports.history = async (req, res, next) => { try { return res.json({ success: true, data: await service.history(req.query.page, req.query.limit, req.auth) }); } catch (e) { return next(e); } };
+exports.payroll = async (req, res, next) => { try { const { employeeRecordId, from, to } = req.query; if (!employeeRecordId) {throw Object.assign(new Error("employeeRecordId is required."), { status: 400, code: "VALIDATION_ERROR" });} if (!from || !to) {throw Object.assign(new Error("from and to query parameters are required."), { status: 400, code: "VALIDATION_ERROR" });} const actorEmployee = await service.repository.findEmployeeByUserId(req.auth.userId); const actorEmployeeId = actorEmployee ? String(actorEmployee._id) : null; const isSelf = actorEmployeeId && String(employeeRecordId) === actorEmployeeId; if (req.auth.role === "QC" || req.auth.role === "Project Manager") { throw Object.assign(new Error("QC and Project Manager roles are not authorised for payroll access."), { status: 403, code: "FORBIDDEN" }); } if (isSelf && !hasPermission(req.auth.role, "payroll:read:self")) { throw Object.assign(new Error("Employee is not authorised for self-service payroll."), { status: 403, code: "FORBIDDEN" }); } if (!isSelf && !hasPermission(req.auth.role, "payroll:prepare")) { throw Object.assign(new Error("Cross-employee payroll requires payroll:prepare permission."), { status: 403, code: "FORBIDDEN" }); } const data = await service.payroll(employeeRecordId, from, to); await service.audit({ actorUserId: req.auth.userId, action: isSelf ? "PAYROLL_SELF_READ" : "PAYROLL_PREPARE", entityType: "Payroll", entityId: employeeRecordId }); return res.json({ success: true, data }); } catch (e) { return next(e); } };
+exports.payrollPrepare = async (req, res, next) => { try { const { employeeRecordId, monthStart, monthEnd } = req.body || {}; if (!employeeRecordId) {throw Object.assign(new Error("employeeRecordId is required."), { status: 400, code: "VALIDATION_ERROR" });} if (!monthStart || !monthEnd) {throw Object.assign(new Error("monthStart and monthEnd are required."), { status: 400, code: "VALIDATION_ERROR" });} const actorEmployee = await service.repository.findEmployeeByUserId(req.auth.userId); const actorEmployeeId = actorEmployee ? String(actorEmployee._id) : null; const isSelf = actorEmployeeId && String(employeeRecordId) === actorEmployeeId; if (req.auth.role === "QC" || req.auth.role === "Project Manager") { throw Object.assign(new Error("QC and Project Manager roles are not authorised for payroll access."), { status: 403, code: "FORBIDDEN" }); } if (!isSelf && !hasPermission(req.auth.role, "payroll:prepare")) { throw Object.assign(new Error("Payroll preparation requires payroll:prepare permission."), { status: 403, code: "FORBIDDEN" }); } const data = await service.payrollPrepare(employeeRecordId, monthStart, monthEnd, req.auth.userId); await service.audit({ actorUserId: req.auth.userId, action: "PAYROLL_PREPARE", entityType: "Payroll", entityId: employeeRecordId }); return res.status(201).json({ success: true, data }); } catch (e) { return next(e); } };
+exports.payrollApprove = async (req, res, next) => { try { const { id } = req.params; if (!id) {throw Object.assign(new Error("Payroll record id is required."), { status: 400, code: "VALIDATION_ERROR" });} if (!hasPermission(req.auth.role, "payroll:prepare")) { throw Object.assign(new Error("Payroll approval requires payroll:prepare permission."), { status: 403, code: "FORBIDDEN" }); } const data = await service.payrollApprove(id, req.auth.userId); await service.audit({ actorUserId: req.auth.userId, action: "PAYROLL_APPROVE", entityType: "Payroll", entityId: id }); return res.json({ success: true, data }); } catch (e) { return next(e); } };
+exports.payrollFinalise = async (req, res, next) => { try { const { id } = req.params; if (!id) {throw Object.assign(new Error("Payroll record id is required."), { status: 400, code: "VALIDATION_ERROR" });} if (!hasPermission(req.auth.role, "payroll:prepare")) { throw Object.assign(new Error("Payroll finalisation requires payroll:prepare permission."), { status: 403, code: "FORBIDDEN" }); } const data = await service.payrollFinalise(id, req.auth.userId); await service.audit({ actorUserId: req.auth.userId, action: "PAYROLL_FINALISE", entityType: "Payroll", entityId: id }); return res.json({ success: true, data }); } catch (e) { return next(e); } };

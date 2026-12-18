@@ -1,11 +1,23 @@
 const express = require("express");
-
+const controller = require("../controllers/productionController");
+const { requireAuth, requirePermission } = require("../middleware/authMiddleware");
 const router = express.Router();
-
-const {
-    createProduction
-} = require("../controllers/productionController");
-
-router.post("/create", createProduction);
-
+const employee = [requireAuth, requirePermission("production:submit:self")];
+const qc = [requireAuth, requirePermission("production:review:assigned")];
+router.get("/my-assignments", ...employee, controller.myAssignments);
+router.get("/my-records", ...employee, controller.myRecords);
+router.post("/", ...employee, controller.create);
+router.get("/:id", ...employee, controller.read);
+router.patch("/:id", ...employee, controller.update);
+router.post("/:id/submit", ...employee, controller.submit);
+router.post("/:id/resubmit", ...employee, controller.resubmit);
+router.post("/:id/approve", ...qc, controller.approve);
+router.post("/:id/reject", ...qc, controller.reject);
+router.post("/:id/partial-approve", ...qc, controller.partialApprove);
+router.get("/queue", ...qc, controller.queue);
+router.get("/history", ...qc, controller.history);
+router.get("/payroll", requireAuth, controller.payroll);
+router.post("/payroll/prepare", requireAuth, controller.payrollPrepare);
+router.post("/payroll/:id/approve", requireAuth, controller.payrollApprove);
+router.post("/payroll/:id/finalise", requireAuth, controller.payrollFinalise);
 module.exports = router;

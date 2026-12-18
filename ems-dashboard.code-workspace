@@ -1,0 +1,126 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    },
+    "typescript.preferences.importModuleSpecifier": "non-relative",
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/.npm-cache": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/.npm-cache": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "dbaeumer.vscode-eslint",
+      "esbenp.prettier-vscode"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Start backend",
+        "type": "npm",
+        "script": "dev",
+        "workspace": "${workspaceFolder}/server",
+        "isBackground": true,
+        "problemMatcher": [],
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated"
+        },
+        "group": "none",
+        "detail": "Starts the Express backend API server on port 5000 using nodemon"
+      },
+      {
+        "label": "Start frontend",
+        "type": "npm",
+        "script": "dev",
+        "workspace": "${workspaceFolder}",
+        "isBackground": true,
+        "problemMatcher": [],
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated"
+        },
+        "group": "none",
+        "detail": "Starts the Vite frontend dev server on port 5173"
+      },
+      {
+        "label": "Check MongoDB",
+        "type": "shell",
+        "command": "node -e \"const { MongoClient } = require('mongodb'); const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017'; const client = new MongoClient(uri); client.connect().then(() => { console.log('MongoDB is reachable at ' + uri); client.close(); }).catch(err => { console.error('MongoDB connection failed:', err.message); process.exit(1); });\"",
+        "problemMatcher": [],
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated"
+        },
+        "group": "none",
+        "detail": "Verifies MongoDB connectivity using the configured MONGODB_URI"
+      },
+      {
+        "label": "Run tests",
+        "type": "npm",
+        "script": "test",
+        "workspace": "${workspaceFolder}",
+        "problemMatcher": [],
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated"
+        },
+        "group": "none",
+        "detail": "Runs the project test suite"
+      },
+      {
+        "label": "Build frontend",
+        "type": "npm",
+        "script": "build",
+        "workspace": "${workspaceFolder}",
+        "problemMatcher": [],
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated"
+        },
+        "group": "build",
+        "detail": "Builds the frontend for production using Vite"
+      },
+      {
+        "label": "Open the local application",
+        "type": "shell",
+        "command": "start http://localhost:5173",
+        "problemMatcher": [],
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": true,
+          "panel": "dedicated"
+        },
+        "group": "none",
+        "detail": "Opens the local Vite dev server in the default browser"
+      }
+    ]
+  }
+}

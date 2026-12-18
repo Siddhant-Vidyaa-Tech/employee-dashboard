@@ -1,5 +1,5 @@
 import LoginPage from "./components/LoginPage";
-import { api, ApiError } from "./lib/apiClient";
+import { api, ApiError, IS_DEV_MOCK_MODE } from "./lib/apiClient";
 import React, { useMemo, useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -10,7 +10,7 @@ import {
   LockKeyhole, Mail, UploadCloud, FileText, Trash2, LogOut, BriefcaseBusiness,
   Cake, MapPin, Phone, UserRound, ShieldCheck, ArrowLeft, CalendarCheck,
   MessageSquareWarning, Paperclip, Send, Home, Palmtree, Banknote, ReceiptText,
-  BadgeIndianRupee, Building2, CalendarClock, EyeIcon
+  BadgeIndianRupee, Building2, CalendarClock, EyeIcon, Minus
 } from 'lucide-react';
 import './styles.css';
 
@@ -30,14 +30,14 @@ const projects = [
 export function getEmployees() {
   const data = localStorage.getItem('vidyaatech-employees');
   const seed = [
-    { id: 'EMP-0142', name: 'Aarav Mehta', role: 'Senior Associate', email: 'employee@vidyaatech.com', project: 'Atlas Data Labelling', department: 'Data Operations', baseSalary: 28000, joinedDate: '2025-03-15', dob: '1995-06-12', phone: '9876543210', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'AM', tint: '#e9e5ff', output: 432, target: 450, score: 96, lag: 18 },
-    { id: 'EMP-0143', name: 'Priya Nair', role: 'Quality Analyst', email: 'priya@vidyaatech.com', project: 'Nimbus Validation', department: 'Quality Assurance', baseSalary: 30000, joinedDate: '2025-04-10', dob: '1996-08-21', phone: '9876543211', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'PN', tint: '#dff7ee', output: 476, target: 450, score: 106, lag: 0 },
-    { id: 'EMP-0144', name: 'Rohan Das', role: 'Associate', email: 'rohan@vidyaatech.com', project: 'Orion Catalog Audit', department: 'Data Operations', baseSalary: 24000, joinedDate: '2025-05-18', dob: '1997-11-05', phone: '9876543212', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'RD', tint: '#fff0d5', output: 382, target: 450, score: 85, lag: 96 },
-    { id: 'EMP-0145', name: 'Kavya Iyer', role: 'Team Lead', email: 'kavya@vidyaatech.com', project: 'Atlas Data Labelling', department: 'Data Operations', baseSalary: 45000, joinedDate: '2024-10-01', dob: '1992-04-20', phone: '9876543213', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'KI', tint: '#e4efff', output: 458, target: 450, score: 102, lag: 0 },
-    { id: 'EMP-0146', name: 'Dev Malhotra', role: 'Associate', email: 'dev@vidyaatech.com', project: 'Quartz Transcription', department: 'Data Operations', baseSalary: 24000, joinedDate: '2025-06-01', dob: '1998-02-11', phone: '9876543214', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'DM', tint: '#ffe4e8', output: 354, target: 400, score: 89, lag: 142 },
-    { id: 'EMP-0140', name: 'Neha Kapoor', role: 'Quality Analyst', email: 'qc@vidyaatech.com', project: 'Nimbus Validation', department: 'Quality Control', baseSalary: 32000, joinedDate: '2024-06-15', dob: '1993-09-09', phone: '9876543215', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'NK', tint: '#e8efff', output: 0, target: 450, score: 0, lag: 0 },
-    { id: 'EMP-0101', name: 'Anjali Roy', role: 'HR Manager', email: 'hr@vidyaatech.com', project: 'None', department: 'Human Resources', baseSalary: 50000, joinedDate: '2023-01-10', dob: '1988-12-05', phone: '9876543216', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'AR', tint: '#ffe4f0', output: 0, target: 450, score: 0, lag: 0 },
-    { id: 'EMP-0102', name: 'Karan Singh', role: 'Project Manager', email: 'pm@vidyaatech.com', project: 'None', department: 'Data Operations', baseSalary: 55000, joinedDate: '2023-05-15', dob: '1989-10-15', phone: '9876543217', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'KS', tint: '#e4efff', output: 0, target: 450, score: 0, lag: 0 }
+    { id: 'EMP-0142', role: 'Senior Associate', project: 'Atlas Data Labelling', department: 'Data Operations', joinedDate: '2025-03-15', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'AM', tint: '#e9e5ff', output: 432, target: 450, score: 96, lag: 18 },
+    { id: 'EMP-0143', role: 'Quality Analyst', project: 'Nimbus Validation', department: 'Quality Assurance', joinedDate: '2025-04-10', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'PN', tint: '#dff7ee', output: 476, target: 450, score: 106, lag: 0 },
+    { id: 'EMP-0144', role: 'Associate', project: 'Orion Catalog Audit', department: 'Data Operations', joinedDate: '2025-05-18', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'RD', tint: '#fff0d5', output: 382, target: 450, score: 85, lag: 96 },
+    { id: 'EMP-0145', role: 'Team Lead', project: 'Atlas Data Labelling', department: 'Data Operations', joinedDate: '2024-10-01', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'KI', tint: '#e4efff', output: 458, target: 450, score: 102, lag: 0 },
+    { id: 'EMP-0146', role: 'Associate', project: 'Quartz Transcription', department: 'Data Operations', joinedDate: '2025-06-01', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'DM', tint: '#ffe4e8', output: 354, target: 400, score: 89, lag: 142 },
+    { id: 'EMP-0140', role: 'Quality Analyst', project: 'Nimbus Validation', department: 'Quality Control', joinedDate: '2024-06-15', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'NK', tint: '#e8efff', output: 0, target: 450, score: 0, lag: 0 },
+    { id: 'EMP-0101', role: 'HR Manager', project: 'None', department: 'Human Resources', joinedDate: '2023-01-10', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'AR', tint: '#ffe4f0', output: 0, target: 450, score: 0, lag: 0 },
+    { id: 'EMP-0102', role: 'Project Manager', project: 'None', department: 'Data Operations', joinedDate: '2023-05-15', status: 'Verified', documents: { 'Resume / CV': 'Approved', 'Educational certificates': 'Approved', 'Degree certificates': 'Approved', 'Identity proof': 'Approved' }, avatar: 'KS', tint: '#e4efff', output: 0, target: 450, score: 0, lag: 0 }
   ];
   if (data) {
     const list = JSON.parse(data);
@@ -48,17 +48,15 @@ export function getEmployees() {
         modified = true;
       }
     });
-    if (modified) {
+    if (modified && IS_DEV_MOCK_MODE) {
       localStorage.setItem('vidyaatech-employees', JSON.stringify(list));
     }
     return list;
   }
-  localStorage.setItem('vidyaatech-employees', JSON.stringify(seed));
+  if (IS_DEV_MOCK_MODE) {
+    localStorage.setItem('vidyaatech-employees', JSON.stringify(seed));
+  }
   return seed;
-}
-
-export function saveEmployees(list) {
-  localStorage.setItem('vidyaatech-employees', JSON.stringify(list));
 }
 
 export function getOnboardingLinks() {
@@ -68,6 +66,7 @@ export function getOnboardingLinks() {
 }
 
 export function saveOnboardingLinks(links) {
+  if (!IS_DEV_MOCK_MODE) return;
   localStorage.setItem('vidyaatech-onboarding-links', JSON.stringify(links));
 }
 
@@ -236,16 +235,19 @@ export function getProjects() {
         });
       }
     });
-    if (modified) {
+    if (modified && IS_DEV_MOCK_MODE) {
       localStorage.setItem('vidyaatech-projects', JSON.stringify(list));
     }
     return list;
   }
-  localStorage.setItem('vidyaatech-projects', JSON.stringify(seed));
+  if (IS_DEV_MOCK_MODE) {
+    localStorage.setItem('vidyaatech-projects', JSON.stringify(seed));
+  }
   return seed;
 }
 
 export function saveProjects(list) {
+  if (!IS_DEV_MOCK_MODE) return;
   localStorage.setItem('vidyaatech-projects', JSON.stringify(list));
 }
 
@@ -265,6 +267,7 @@ export function getAdminAuditLogs() {
 }
 
 export function saveAdminAuditLogs(logs) {
+  if (!IS_DEV_MOCK_MODE) return;
   localStorage.setItem('vidyaatech-admin-audit-logs', JSON.stringify(logs));
 }
 
@@ -294,11 +297,14 @@ export function getSystemSettings() {
     companyName: 'Westbridge Operations Hub',
     companyEmail: 'ops@westbridge.com'
   };
-  localStorage.setItem('vidyaatech-system-settings', JSON.stringify(seed));
+  if (IS_DEV_MOCK_MODE) {
+    localStorage.setItem('vidyaatech-system-settings', JSON.stringify(seed));
+  }
   return seed;
 }
 
 export function saveSystemSettings(settings) {
+  if (!IS_DEV_MOCK_MODE) return;
   localStorage.setItem('vidyaatech-system-settings', JSON.stringify(settings));
 }
 
@@ -309,6 +315,7 @@ export function getPMAuditLogs() {
 }
 
 export function savePMAuditLogs(logs) {
+  if (!IS_DEV_MOCK_MODE) return;
   localStorage.setItem('vidyaatech-pm-audit-logs', JSON.stringify(logs));
 }
 
@@ -328,14 +335,17 @@ export function getLeaves() {
   const data = localStorage.getItem('vidyaatech-leaves');
   if (data) return JSON.parse(data);
   const seed = [
-    { id: 'LV-101', employeeEmail: 'employee@vidyaatech.com', employeeName: 'Aarav Mehta', startDate: '2026-06-22', endDate: '2026-06-24', type: 'Casual', reason: 'Family function', status: 'Pending', remarks: '' },
-    { id: 'LV-102', employeeEmail: 'priya@vidyaatech.com', employeeName: 'Priya Nair', startDate: '2026-06-12', endDate: '2026-06-12', type: 'Medical', reason: 'Dental checkup', status: 'Approved', remarks: 'Approved automatically by system.' }
+    { id: 'LV-101', employeeEmail: 'employee@vidyaatech.com', employeeName: 'EMP-001', startDate: '2026-06-22', endDate: '2026-06-24', type: 'Casual', reason: 'Family function', status: 'Pending', remarks: '' },
+    { id: 'LV-102', employeeEmail: 'employee@vidyaatech.com', employeeName: 'EMP-002', startDate: '2026-06-12', endDate: '2026-06-12', type: 'Medical', reason: 'Dental checkup', status: 'Approved', remarks: 'Approved automatically by system.' },
   ];
-  localStorage.setItem('vidyaatech-leaves', JSON.stringify(seed));
+  if (IS_DEV_MOCK_MODE) {
+    localStorage.setItem('vidyaatech-leaves', JSON.stringify(seed));
+  }
   return seed;
 }
 
 export function saveLeaves(leaves) {
+  if (!IS_DEV_MOCK_MODE) return;
   localStorage.setItem('vidyaatech-leaves', JSON.stringify(leaves));
 }
 
@@ -346,6 +356,7 @@ export function getNotifications() {
 }
 
 export function saveNotifications(list) {
+  if (!IS_DEV_MOCK_MODE) return;
   localStorage.setItem('vidyaatech-notifications', JSON.stringify(list));
 }
 
@@ -384,7 +395,26 @@ function SparkChart() {
 
 function Donut({ present = 44, total = 52 }) {
   const pct = present / total * 100;
-  return <div className="donut" style={{'--pct': `${pct * 3.6}deg`}}><div><strong>{present}</strong><span>Present</span></div></div>
+  return <div className="donut" style={{'--pct': `${pct * 3.6}deg`}}><div><strong>{present}</strong><span>Present</span></div></div>;
+}
+
+function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel, onConfirm, onCancel }) {
+  if (!open) return null;
+  return (
+    <div className="ems-modal-backdrop" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="ems-modal">
+        <div className="ems-modal-header">
+          <h2 className="ems-modal-title">{title}</h2>
+          <button className="ems-modal-close" onClick={onCancel} aria-label="Close dialog">×</button>
+        </div>
+        <p>{message}</p>
+        <div style={{ display: 'flex', gap: 'var(--space-2)', justifyContent: 'flex-end', marginTop: 'var(--space-6)' }}>
+          <button className="ems-btn ems-btn--outline" onClick={onCancel}>{cancelLabel || 'Cancel'}</button>
+          <button className="ems-btn ems-btn--danger" onClick={onConfirm}>{confirmLabel || 'Delete'}</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function Metric({ icon: Icon, label, value, sub, trend: delta, tone }) {
@@ -416,8 +446,8 @@ function EmployeesView() {
 }
 
 function EmployeeTable({all=false}) {
-  const rows = all ? [...employees, ...employees.map((e,i)=>({...e,name:['Ishaan Gupta','Meera Shah','Nikhil Rao','Sana Khan','Vivek Joshi'][i], avatar:['IG','MS','NR','SK','VJ'][i]}))] : employees;
-  return <div className="table-scroll"><table><thead><tr><th>Employee</th><th>Project</th><th>Today</th><th>Achievement</th><th>Pending lag</th><th></th></tr></thead><tbody>{rows.map((e,i)=><tr key={e.name+i}><td><div className="person"><span style={{background:e.tint}}>{e.avatar}</span><div><b>{e.name}</b><small>{e.role}</small></div></div></td><td><span className="project-pill">{e.project}</span></td><td><b>{e.output}</b><small className="muted"> / {e.target}</small></td><td><div className="score"><span>{e.score}%</span><i><em style={{width:Math.min(e.score,100)+'%', background:e.score>=100?'#21a677':e.score>=90?'#7557f6':'#ee9d2b'}}/></i></div></td><td>{e.lag ? <span className="lag">{e.lag} units</span> : <span className="cleared"><CheckCircle2 size={15}/> Cleared</span>}</td><td><button className="icon-btn"><MoreHorizontal size={18}/></button></td></tr>)}</tbody></table></div>
+  const rows = all ? [...employees, ...employees.map(e=>({...e}))] : employees;
+  return <div className="table-scroll"><table><thead><tr><th scope="col">Employee</th><th scope="col">Project</th><th scope="col">Today</th><th scope="col">Achievement</th><th scope="col">Pending lag</th><th scope="col"></th></tr></thead><tbody>{rows.map((e,i)=><tr key={e.name+i}><td><div className="person"><span style={{background:e.tint}}>{e.avatar}</span><div><b>{e.name}</b><small>{e.role}</small></div></div></td><td><span className="project-pill">{e.project}</span></td><td><b>{e.output}</b><small className="muted"> / {e.target}</small></td><td><div className="score"><span>{e.score}%</span><i><em style={{width:Math.min(e.score,100)+'%', background:e.score>=100?'#21a677':e.score>=90?'#7557f6':'#ee9d2b'}}/></i></div></td><td>{e.lag ? <span className="lag">{e.lag} units</span> : <span className="cleared"><CheckCircle2 size={15}/> Cleared</span>}</td><td><button className="icon-btn"><MoreHorizontal size={18}/></button></td></tr>)}</tbody></table></div>
 }
 
 function Overview({ addProject }) {
@@ -437,63 +467,54 @@ function Overview({ addProject }) {
   </>
 }
 
-function calculateRevenue(records, period = 'month') {
-  const now = new Date();
-  const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  const currentMonthStr = todayStr.slice(0, 7);
-  const currentYearStr = todayStr.slice(0, 4);
 
-  return records.reduce((sum, r) => {
-    if (r.status !== 'Approved') return sum;
-    if (period === 'today' && r.date !== todayStr) return sum;
-    if (period === 'month' && !r.date.startsWith(currentMonthStr)) return sum;
-    if (period === 'year' && !r.date.startsWith(currentYearStr)) return sum;
 
-    const unitCost = getSubprojectUnitCost(r.project, r.sub, r.date);
-    return sum + (r.production * unitCost);
-  }, 0);
-}
-
-function calculateApprovedProduction(records, period = 'today') {
-  const now = new Date();
-  const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  const currentMonthStr = todayStr.slice(0, 7);
-
-  return records.reduce((sum, r) => {
-    if (r.status !== 'Approved') return sum;
-    if (period === 'today' && r.date !== todayStr) return sum;
-    if (period === 'month' && !r.date.startsWith(currentMonthStr)) return sum;
-    return sum + r.production;
-  }, 0);
-}
 
 function getProjectManagerName(proj) {
-  if (proj?.department === 'Data Operations') return 'Karan Singh';
+  if (proj?.department === 'Data Operations') return 'PM-USER';
   return 'Not Assigned';
 }
 
 function AdminOverview() {
-  const qaRecords = getQARecords();
+  const [metrics, setMetrics] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const emps = getEmployees().filter(e => e.status === 'Verified');
   const projectsList = getProjects().filter(p => p.status === 'Active');
-  
-  const revToday = calculateRevenue(qaRecords, 'today');
-  const revMonth = calculateRevenue(qaRecords, 'month');
-  const revYear = calculateRevenue(qaRecords, 'year');
-  
-  const prodToday = calculateApprovedProduction(qaRecords, 'today');
-  const pendingQC = qaRecords.filter(r => r.status === 'Pending').length;
-  
-  const payrollCost = emps.reduce((sum, e) => sum + (e.baseSalary || 24000) + 6560, 0);
-  
-  const projectRevenue = {};
-  qaRecords.forEach(r => {
-    if (r.status === 'Approved') {
-      const cost = getSubprojectUnitCost(r.project, r.sub, r.date);
-      const rev = r.production * cost;
-      projectRevenue[r.project] = (projectRevenue[r.project] || 0) + rev;
-    }
-  });
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError('');
+    Promise.all([
+      api.get('/api/v1/reports/qc'),
+      api.get('/api/v1/reports/payroll')
+    ]).then(([qcRes, payrollRes]) => {
+      if (!active) return;
+      const qcData = qcRes?.data || {};
+      const payrollData = payrollRes?.data || {};
+      setMetrics({
+        revToday: qcData.revenue?.today || 0,
+        revMonth: qcData.revenue?.month || 0,
+        revYear: qcData.revenue?.year || 0,
+        prodToday: qcData.production?.today || 0,
+        payrollCost: payrollData.payroll || 0,
+        projectRevenue: qcData.projectRevenue || {}
+      });
+      setLoading(false);
+    }).catch((err) => {
+      if (!active) return;
+      setError(err.message || 'Failed to load overview metrics.');
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  if (loading) return <div className="ems-loading" role="status">Loading overview&hellip;</div>;
+  if (error) return <div className="ems-alert error" role="alert">{error}</div>;
+
+  const { revToday = 0, revMonth = 0, revYear = 0, prodToday = 0, payrollCost = 0, projectRevenue = {} } = metrics || {};
+  const pendingQC = 0;
 
   return (
     <div className="admin-overview" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -501,7 +522,7 @@ function AdminOverview() {
         <Metric icon={IndianRupee} label="Revenue Today" value={`₹${revToday.toLocaleString('en-IN')}`} sub="Approved QC outputs" tone="green" />
         <Metric icon={WalletCards} label="Revenue This Month" value={`₹${revMonth.toLocaleString('en-IN')}`} sub="Active ledger billing" tone="purple" />
         <Metric icon={BadgeIndianRupee} label="Revenue This Year" value={`₹${revYear.toLocaleString('en-IN')}`} sub="2026 calendar year" tone="blue" />
-        <Metric icon={Building2} label="Est. Payroll (Month)" value={`₹${payrollCost.toLocaleString('en-IN')}`} sub="Base salary + dynamic allowance" tone="orange" />
+        <Metric icon={Building2} label="Est. Payroll (Month)" value={`₹${payrollCost.toLocaleString('en-IN')}`} sub="Monthly payroll costs" tone="orange" />
       </section>
 
       <section className="metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
@@ -612,13 +633,13 @@ function AdminCostManagement() {
           <table>
             <thead>
               <tr>
-                <th>Project Name</th>
-                <th>Sub-Project Module</th>
-                <th>Unit Cost</th>
-                <th>Effective From</th>
-                <th>Effective To</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th scope="col">Project Name</th>
+                <th scope="col">Sub-Project Module</th>
+                <th scope="col">Unit Cost</th>
+                <th scope="col">Effective From</th>
+                <th scope="col">Effective To</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -707,7 +728,7 @@ function AdminDailyRevenue() {
 
   const uniqueVals = (key) => ['All', ...new Set(qaRecords.map(r => r[key]))];
   const uniqueClients = ['All', ...new Set(projectsList.map(p => p.client))];
-  const uniqueManagers = ['All', 'Karan Singh', 'Not Assigned'];
+  const uniqueManagers = ['All', 'PM-USER', 'Not Assigned'];
 
   return (
     <div className="module-page">
@@ -746,14 +767,14 @@ function AdminDailyRevenue() {
           <table>
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Project Name</th>
-                <th>Sub-Project</th>
-                <th>Client</th>
-                <th>Project Manager</th>
-                <th>Approved Production</th>
-                <th>Unit Cost</th>
-                <th>Daily Revenue</th>
+                <th scope="col">Date</th>
+                <th scope="col">Project Name</th>
+                <th scope="col">Sub-Project</th>
+                <th scope="col">Client</th>
+                <th scope="col">Project Manager</th>
+                <th scope="col">Approved Production</th>
+                <th scope="col">Unit Cost</th>
+                <th scope="col">Daily Revenue</th>
               </tr>
             </thead>
             <tbody>
@@ -792,10 +813,26 @@ function AdminDailyRevenue() {
 
 function AdminMonthlyRevenue() {
   const qaRecords = getQARecords().filter(r => r.status === 'Approved');
-  const emps = getEmployees().filter(e => e.status === 'Verified');
   const projectsList = getProjects();
 
   const [periodType, setPeriodType] = useState('month');
+  const [apiPayroll, setApiPayroll] = useState(0);
+  const [payrollLoading, setPayrollLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    api.get('/api/v1/reports/payroll')
+      .then((res) => {
+        if (!active) return;
+        setApiPayroll(res?.data?.payroll || 0);
+        setPayrollLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setPayrollLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   const getProjDetails = (projName) => {
     return projectsList.find(p => p.name === projName) || { client: '—', color: '#7557f6' };
@@ -832,7 +869,7 @@ function AdminMonthlyRevenue() {
     });
 
     return Object.keys(groups).map(key => {
-      let payroll = emps.reduce((sum, e) => sum + (e.baseSalary || 24000) + 6560, 0);
+      let payroll = apiPayroll;
       if (periodType === 'quarter') payroll *= 3;
       if (periodType === 'year') payroll *= 12;
 
@@ -847,7 +884,7 @@ function AdminMonthlyRevenue() {
         clientRevenue: group.clientRevenue
       };
     }).sort((a, b) => b.period.localeCompare(a.period));
-  }, [qaRecords, periodType, emps, projectsList]);
+  }, [qaRecords, periodType, apiPayroll, projectsList]);
 
   return (
     <div className="module-page">
@@ -867,13 +904,13 @@ function AdminMonthlyRevenue() {
           <table>
             <thead>
               <tr>
-                <th>Period</th>
-                <th>Production Count</th>
-                <th>Gross Revenue</th>
-                <th>Estimated Payroll Cost</th>
-                <th>Net Operating Profit</th>
-                <th>Top Earning Project</th>
-                <th>Top Billing Client</th>
+                <th scope="col">Period</th>
+                <th scope="col">Production Count</th>
+                <th scope="col">Gross Revenue</th>
+                <th scope="col">Estimated Payroll Cost</th>
+                <th scope="col">Net Operating Profit</th>
+                <th scope="col">Top Earning Project</th>
+                <th scope="col">Top Billing Client</th>
               </tr>
             </thead>
             <tbody>
@@ -951,10 +988,10 @@ function AdminEmployeeEarnings() {
           <table>
             <thead>
               <tr>
-                <th>Employee</th>
-                <th>Revenue Generated</th>
-                <th>Avg Daily</th>
-                <th>Efficiency</th>
+                <th scope="col">Employee</th>
+                <th scope="col">Revenue Generated</th>
+                <th scope="col">Avg Daily</th>
+                <th scope="col">Efficiency</th>
               </tr>
             </thead>
             <tbody>
@@ -978,12 +1015,12 @@ function AdminEmployeeEarnings() {
           <table>
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Employee</th>
-                <th>Project Module</th>
-                <th>Approved Quantity</th>
-                <th>Unit Cost</th>
-                <th>Earning Generated</th>
+                <th scope="col">Date</th>
+                <th scope="col">Employee</th>
+                <th scope="col">Project Module</th>
+                <th scope="col">Approved Quantity</th>
+                <th scope="col">Unit Cost</th>
+                <th scope="col">Earning Generated</th>
               </tr>
             </thead>
             <tbody>
@@ -1012,15 +1049,17 @@ function AdminEmployeeEarnings() {
 function AdminUserManagement() {
   const [usersList, setUsersList] = useState(getEmployees);
   const [modalOpen, setModalOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [selectedUser, setSelectedUser] = useState(null);
   const [form, setForm] = useState({
-    name: '', email: '', role: '', department: '', baseSalary: 25000, status: 'Verified'
+    name: '', email: '', role: '', department: '', status: 'Verified'
   });
 
   const openNewUser = () => {
     setSelectedUser(null);
     setForm({
-      name: '', email: '', role: 'Employee', department: 'Data Operations', baseSalary: 24000, status: 'Verified'
+      name: '', email: '', role: 'Employee', department: 'Data Operations', status: 'Verified'
     });
     setModalOpen(true);
   };
@@ -1032,7 +1071,6 @@ function AdminUserManagement() {
       email: user.email,
       role: user.role === 'Associate' || user.role === 'Senior Associate' || user.role === 'Team Lead' || user.role === 'Employee' ? 'Employee' : user.role === 'Quality Analyst' || user.role === 'QC' ? 'QC' : user.role === 'HR Manager' || user.role === 'HR' ? 'HR' : user.role,
       department: user.department || 'Data Operations',
-      baseSalary: user.baseSalary || 24000,
       status: user.status || 'Verified'
     });
     setModalOpen(true);
@@ -1048,12 +1086,10 @@ function AdminUserManagement() {
             `User: ${u.name} (${u.role}), Status: ${u.status}`, 
             `User: ${form.name} (${form.role}), Status: ${form.status}`);
           return {
-            ...u,
             name: form.name,
             email: form.email,
             role: form.role,
             department: form.department,
-            baseSalary: Number(form.baseSalary),
             status: form.status
           };
         }
@@ -1066,7 +1102,6 @@ function AdminUserManagement() {
         email: form.email,
         role: form.role,
         department: form.department,
-        baseSalary: Number(form.baseSalary),
         status: form.status,
         joinedDate: new Date().toISOString().slice(0, 10),
         documents: {},
@@ -1078,17 +1113,21 @@ function AdminUserManagement() {
     }
 
     setUsersList(updated);
-    saveEmployees(updated);
     setModalOpen(false);
   };
 
   const handleDelete = (id, name) => {
-    if (window.confirm(`Are you sure you want to delete user ${name}?`)) {
-      const updated = usersList.filter(u => u.id !== id);
-      setUsersList(updated);
-      saveEmployees(updated);
-      logAdminAction('Ananya Sharma', 'User Deleted', `User: ${name}`, '—');
-    }
+    setDeleteTarget({ id, name });
+    setConfirmDelete(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    const updated = usersList.filter(u => u.id !== deleteTarget.id);
+    setUsersList(updated);
+    logAdminAction('Ananya Sharma', 'User Deleted', `User: ${deleteTarget.name}`, '—');
+    setConfirmDelete(false);
+    setDeleteTarget(null);
   };
 
   const handleToggleLock = (user) => {
@@ -1100,8 +1139,7 @@ function AdminUserManagement() {
       return u;
     });
     setUsersList(updated);
-    saveEmployees(updated);
-    logAdminAction('Ananya Sharma', nextStatus === 'Terminated' ? 'Account Locked' : 'Account Unlocked', 
+    logAdminAction('Ananya Sharma', nextStatus === 'Terminated' ? 'Account Locked' : 'Account Unlocked', \
       `User: ${user.name}, Status: ${user.status}`, `Status: ${nextStatus}`);
   };
 
@@ -1112,60 +1150,80 @@ function AdminUserManagement() {
       </div>
 
       <div className="card" style={{ padding: '20px' }}>
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Profile & ID</th>
-                <th>Email Address</th>
-                <th>Role Designation</th>
-                <th>Department</th>
-                <th>Base Salary</th>
-                <th>Security Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {usersList.map(u => (
-                <tr key={u.id}>
-                  <td>
-                    <div className="person">
-                      <span style={{ background: u.tint || '#e4efff' }}>{u.avatar || u.name[0]}</span>
-                      <div>
-                        <b>{u.name}</b>
-                        <small>{u.id}</small>
-                      </div>
-                    </div>
-                  </td>
-                  <td>{u.email}</td>
-                  <td><b>{u.role}</b></td>
-                  <td>{u.department}</td>
-                  <td>₹{(u.baseSalary || 24000).toLocaleString('en-IN')}</td>
-                  <td>
-                    <span className={`status-pill ${u.status === 'Verified' ? 'completed' : 'pending'}`}>
-                      {u.status === 'Verified' ? 'Active' : u.status === 'Terminated' ? 'Locked' : u.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div style={{ display: 'flex', gap: '6px' }}>
-                      <button className="outline" style={{ padding: '4px 8px', fontSize: '9px' }} onClick={() => openEditUser(u)}>
-                        Edit
-                      </button>
-                      <button className="outline" style={{ padding: '4px 8px', fontSize: '9px', color: u.status === 'Verified' ? '#b84251' : '#16855f' }} onClick={() => handleToggleLock(u)}>
-                        {u.status === 'Verified' ? 'Lock' : 'Unlock'}
-                      </button>
-                      <button className="outline text-danger" style={{ padding: '4px 8px', fontSize: '9px', color: '#b74756', borderColor: '#ffd6dc' }} onClick={() => handleDelete(u.id, u.name)}>
-                        Delete
-                      </button>
-                    </div>
-                  </td>
+        {usersList.length === 0 ? (
+          <div className="ems-empty" role="status" aria-label="No users found">
+            <span><Users size={48} /></span>
+            <h2 className="ems-empty-title">No user accounts</h2>
+            <p className="ems-empty-text">Create your first user account to get started.</p>
+            <button className="ems-btn ems-btn--primary" onClick={openNewUser} style={{ marginTop: 'var(--space-4)' }}>
+              Create User Account
+            </button>
+          </div>
+        ) : (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Profile & ID</th>
+                  <th scope="col">Email Address</th>
+                  <th scope="col">Role Designation</th>
+                  <th scope="col">Department</th>
+                  <th scope="col">Security Status</th>
+                  <th scope="col">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {usersList.map(u => (
+                  <tr key={u.id}>
+                    <td>
+                      <div className="person">
+                        <span style={{ background: u.tint || '#e4efff' }}>{u.avatar || u.name[0]}</span>
+                        <div>
+                          <b>{u.name}</b>
+                          <small>{u.id}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{u.email}</td>
+                    <td><b>{u.role}</b></td>
+                    <td>{u.department}</td>
+                    <td>
+                      <span className={`status-pill ${u.status === 'Verified' ? 'completed' : 'pending'}`}>
+                        {u.status === 'Verified' ? 'Active' : u.status === 'Terminated' ? 'Locked' : u.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <button className="outline" style={{ padding: '4px 8px', fontSize: '9px' }} onClick={() => openEditUser(u)} aria-label={`Edit user ${u.name}`}>
+                          Edit
+                        </button>
+                        <button className="outline" style={{ padding: '4px 8px', fontSize: '9px', color: u.status === 'Verified' ? '#b84251' : '#16855f' }} onClick={() => handleToggleLock(u)} aria-label={`${u.status === 'Verified' ? 'Lock' : 'Unlock'} user ${u.name}`}>
+                          {u.status === 'Verified' ? 'Lock' : 'Unlock'}
+                        </button>
+                        <button className="outline text-danger" style={{ padding: '4px 8px', fontSize: '9px', color: '#b74756', borderColor: '#ffd6dc' }} onClick={() => handleDelete(u.id, u.name)} aria-label={`Delete user ${u.name}`}>
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
+      {confirmDelete && (
+        <ConfirmDialog
+          open={confirmDelete}
+          title="Confirm user deletion"
+          message={`Are you sure you want to delete user ${deleteTarget?.name}? This action cannot be undone.`}
+          confirmLabel="Delete user"
+          cancelLabel="Cancel"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setConfirmDelete(false)}
+        />
+      )}
       {modalOpen && (
         <div className="modal-backdrop">
           <form className="grievance-modal" onSubmit={handleSave}>
@@ -1185,8 +1243,6 @@ function AdminUserManagement() {
                 <Field label="Email Address" id="email" type="email" value={form.email} set={(k,v)=>setForm({...form,[k]:v})} required />
                 <SelectField label="Role Authority" id="role" value={form.role} set={(k,v)=>setForm({...form,[k]:v})} options={['Employee', 'QC', 'HR', 'Project Manager', 'Admin']} />
                 <SelectField label="Department" id="department" value={form.department} set={(k,v)=>setForm({...form,[k]:v})} options={['Data Operations', 'Quality Assurance', 'Quality Control', 'Human Resources', 'Administration']} />
-                <Field label="Base salary" id="baseSalary" type="number" value={form.baseSalary} set={(k,v)=>setForm({...form,[k]:v})} required />
-                <Field label="Account Password" id="password" type="text" value={form.password} set={(k,v)=>setForm({...form,[k]:v})} required />
                 <SelectField label="Security Status" id="status" value={form.status} set={(k,v)=>setForm({...form,[k]:v})} options={['Verified', 'Pending Verification', 'Terminated']} />
               </div>
             </div>
@@ -1330,11 +1386,11 @@ function AdminAuditTrail() {
           <table>
             <thead>
               <tr>
-                <th>Timestamp</th>
-                <th>Administrator</th>
-                <th>Operation Action</th>
-                <th>Previous Config</th>
-                <th>Updated Config</th>
+                <th scope="col">Timestamp</th>
+                <th scope="col">Administrator</th>
+                <th scope="col">Operation Action</th>
+                <th scope="col">Previous Config</th>
+                <th scope="col">Updated Config</th>
               </tr>
             </thead>
             <tbody>
@@ -1367,57 +1423,45 @@ function AdminAuditTrail() {
   );
 }
 
-function AdminReportsWorkspace() {
+function AdminReportsWorkspace({ currentUser }) {
   const qaRecords = getQARecords().filter(r => r.status === 'Approved');
   const emps = getEmployees().filter(e => e.status === 'Verified');
   const projectsList = getProjects();
 
   const [activeTab, setActiveTab] = useState('daily');
 
-  const exportCSV = (type) => {
-    let csvContent = "data:text/csv;charset=utf-8,";
-
-    if (type === 'daily') {
-      csvContent += "Date,Project Name,Sub-Project Name,Quantity,Unit Cost,Daily Revenue\n";
-      qaRecords.forEach(r => {
-        const cost = getSubprojectUnitCost(r.project, r.sub, r.date);
-        csvContent += `${r.date},${r.project},${r.sub},${r.production},${cost},${r.production * cost}\n`;
-      });
-    } else if (type === 'costs') {
-      csvContent += "Project Code,Project Name,Sub-Project Name,Unit Cost,Effective From,Effective To,Status\n";
-      projectsList.forEach(p => {
-        p.subProjects?.forEach(sub => {
-          csvContent += `${p.code},${p.name},${sub.name},${sub.unitCost || 1.0},${sub.effectiveFrom || '2026-06-01'},${sub.effectiveTo || ''},${sub.costStatus || 'Active'}\n`;
+  const exportCSV = async (type) => {
+    if (type === 'payroll') {
+      // Server-side authorization enforced at backend; frontend gates the button by role.
+      const isAuthorized = currentUser && (currentUser.role === 'HR' || currentUser.role === 'Admin');
+      if (!isAuthorized) {
+        alert('Payroll export is restricted to HR and Admin roles.');
+        return;
+      }
+      try {
+        const res = await api.get('/api/v1/reports/payroll/export', {
+          responseType: 'blob',
         });
-      });
-    } else if (type === 'employee') {
-      csvContent += "Employee,Approved Production,Days Active,Revenue Generated\n";
-      const map = {};
-      qaRecords.forEach(r => {
-        if (!map[r.employee]) map[r.employee] = { revenue: 0, production: 0, dates: new Set() };
-        const cost = getSubprojectUnitCost(r.project, r.sub, r.date);
-        map[r.employee].revenue += r.production * cost;
-        map[r.employee].production += r.production;
-        map[r.employee].dates.add(r.date);
-      });
-      Object.keys(map).forEach(name => {
-        csvContent += `${name},${map[name].production},${map[name].dates.size},${map[name].revenue}\n`;
-      });
-    } else {
-      csvContent += "Employee ID,Employee Name,Role,Department,Monthly Base salary,Allowance,Incentive Pay\n";
-      emps.forEach(e => {
-        csvContent += `${e.id},${e.name},${e.role},${e.department},${e.baseSalary || 24000},6560,0\n`;
-      });
-    }
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Admin_Financial_${type}_Report.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+        const url = window.URL.createObjectURL(new Blob([res.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        const disposition = res.headers['content-disposition'] || '';
+        const filenameMatch = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        const filename = filenameMatch ? filenameMatch[1].replace(/['"]/g, '') : `payroll_export_${new Date().toISOString().slice(0, 10)}.csv`;
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      } catch (err) {
+        if (err.response && err.response.status === 403) {
+          alert('You are not authorized to export payroll data.');
+        } else {
+          alert('Failed to export payroll data.');
+        }
+      }
+      return;
+    };
 
   return (
     <div className="module-page">
@@ -1433,9 +1477,11 @@ function AdminReportsWorkspace() {
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '15px' }}>
-          <button className="primary" onClick={() => exportCSV(activeTab)}>
-            <Download size={15} /> Export Report to Excel CSV
-          </button>
+          {activeTab !== 'payroll' || (currentUser && (currentUser.role === 'HR' || currentUser.role === 'Admin')) ? (
+            <button className="primary" onClick={() => exportCSV(activeTab)}>
+              <Download size={15} /> Export Report to Excel CSV
+            </button>
+          ) : null}
         </div>
 
         <div className="table-scroll">
@@ -1443,11 +1489,11 @@ function AdminReportsWorkspace() {
             <table>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Project Name</th>
-                  <th>Sub-Project Name</th>
-                  <th>Quantity</th>
-                  <th>Daily Revenue</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Project Name</th>
+                  <th scope="col">Sub-Project Name</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Daily Revenue</th>
                 </tr>
               </thead>
               <tbody>
@@ -1471,12 +1517,12 @@ function AdminReportsWorkspace() {
             <table>
               <thead>
                 <tr>
-                  <th>Code</th>
-                  <th>Project Name</th>
-                  <th>Sub-Project</th>
-                  <th>Unit Cost</th>
-                  <th>Effective Date</th>
-                  <th>Status</th>
+                  <th scope="col">Code</th>
+                  <th scope="col">Project Name</th>
+                  <th scope="col">Sub-Project</th>
+                  <th scope="col">Unit Cost</th>
+                  <th scope="col">Effective Date</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -1529,12 +1575,12 @@ function AdminReportsWorkspace() {
             <table>
               <thead>
                 <tr>
-                  <th>Employee ID</th>
-                  <th>Name</th>
-                  <th>Role Designation</th>
-                  <th>Base Pay</th>
-                  <th>Allowance</th>
-                  <th>Estimated Credit</th>
+                  <th scope="col">Employee ID</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Role Designation</th>
+                  <th scope="col">Base Pay</th>
+                  <th scope="col">Allowance</th>
+                  <th scope="col">Estimated Credit</th>
                 </tr>
               </thead>
               <tbody>
@@ -1543,9 +1589,7 @@ function AdminReportsWorkspace() {
                     <td><code>{e.id}</code></td>
                     <td><b>{e.name}</b></td>
                     <td>{e.role}</td>
-                    <td>₹{(e.baseSalary || 24000).toLocaleString('en-IN')}</td>
-                    <td>+ ₹6,560</td>
-                    <td><strong>₹{((e.baseSalary || 24000) + 6560).toLocaleString('en-IN')}</strong></td>
+                    <td>+ ₹—</td>
                   </tr>
                 ))}
               </tbody>
@@ -1566,16 +1610,11 @@ function AdminApp({ onLogout }) {
   const employeesList = getEmployees();
   const currentUser = {
     id: 'EMP-0100',
-    name: 'Ananya Sharma',
-    email: 'admin@vidyaatech.com',
     role: 'Admin',
     avatar: 'AS',
     tint: '#ffe4f0',
     department: 'Administration',
-    baseSalary: 75000,
-    joinedDate: '2022-01-01',
-    dob: '1985-05-15',
-    phone: '9876543210'
+    joinedDate: '2022-01-01'
   };
 
   const workspaceTitle = {
@@ -1725,7 +1764,7 @@ function AdminApp({ onLogout }) {
               {active === 'Settings' && <AdminSystemSettings />}
               {active === 'Analytics' && <AdminAnalyticsHub />}
               {active === 'Audit' && <AdminAuditTrail />}
-              {active === 'Reports' && <AdminReportsWorkspace />}
+              {active === 'Reports' && <AdminReportsWorkspace currentUser={currentUser} />}
             </>
           ) : adminMode === 'qc' ? (
             <QAModule currentUser={currentUser} />
@@ -1759,7 +1798,7 @@ function AdminApp({ onLogout }) {
                   <section className="employee-metrics">
                     <div className="employee-metric card"><span className="violet"><BriefcaseBusiness/></span><div><small>Tasks Reviewed</small><strong>12</strong><p>This month</p></div></div>
                     <div className="employee-metric card"><span className="amber"><Clock3/></span><div><small>Operational Status</small><strong>Healthy</strong><p>Targets met</p></div></div>
-                    <div className="employee-metric card"><span className="emerald"><IndianRupee/></span><div><small>Gross Compensation</small><strong>₹{currentUser.baseSalary.toLocaleString()}</strong><p>Monthly compensation</p></div></div>
+                    <div className="employee-metric card"><span className="emerald"><TrendingUp/></span><div><small>Work Output</small><strong>{currentUser.output || 0} units</strong><p>Units completed this month</p></div></div>
                   </section>
                   <section className="employee-grid">
                     <div className="card calendar-card">
@@ -1788,11 +1827,11 @@ const demoAttendance = {
 
 
 function Registration({ onComplete, onLogout }) {
-  const [form,setForm]=useState({name:'Aarav Mehta',father:'',mother:'',address:'',dob:'',phone:'',email:'employee@vidyaatech.com',role:'',subject:'',qualification:'',add1:'',add2:'',add3:''});
+  const [form,setForm]=useState({name:'',father:'',mother:'',address:'',dob:'',phone:'',email:'',role:'',subject:'',qualification:'',add1:'',add2:'',add3:''});
   const [files,setFiles]=useState({}); const [errors,setErrors]=useState({});
   const set=(key,value)=>setForm({...form,[key]:value});
   const validate=()=>{const req=['name','father','mother','address','dob','phone','email','role','subject','qualification'];const next={};req.forEach(k=>{if(!form[k].trim())next[k]='Required'});if(form.phone&&!/^\d{10}$/.test(form.phone))next.phone='Enter a 10-digit number';requiredDocs.forEach(d=>{if(!files[d])next[d]='Required'});setErrors(next);return !Object.keys(next).length};
-  const submit=e=>{e.preventDefault();if(validate()){localStorage.setItem('vidyaatech-profile','complete');onComplete()}}
+  const submit=e=>{e.preventDefault();if(validate()&&IS_DEV_MOCK_MODE){setProfileComplete(true);onComplete()}}
   const upload=(label,file)=>{if(file&&file.size>5*1024*1024){setErrors({...errors,[label]:'Maximum file size is 5 MB'});return}setFiles({...files,[label]:file});setErrors({...errors,[label]:''})};
   return <div className="onboard-shell"><header className="onboard-header"><div className="onboard-brand"><div className="brand-mark"><TrendingUp/></div><b>Vidyaatech</b></div><div className="setup-progress"><i className="done"><CheckCircle2/></i><span/><i className="active">2</i><span/><i>3</i><div><small>Account</small><small>Profile details</small><small>Verification</small></div></div><button className="signout" onClick={onLogout}><LogOut size={16}/> Sign out</button></header><main className="onboard-main"><div className="onboard-intro"><span>FIRST-TIME SETUP</span><h1>Complete your employee profile</h1><p>This information helps us personalize your workspace and maintain accurate employee records. All required fields are marked with an asterisk.</p></div><form className="registration-form" onSubmit={submit}>
     <FormSection icon={UserRound} title="Personal information" text="Your basic identity and contact details"><div className="form-grid"><Field label="Full name" id="name" value={form.name} set={set} error={errors.name}/><Field label="Father's name" id="father" value={form.father} set={set} error={errors.father}/><Field label="Mother's name" id="mother" value={form.mother} set={set} error={errors.mother}/><Field label="Date of birth" id="dob" type="date" value={form.dob} set={set} error={errors.dob}/><Field label="Contact number" id="phone" value={form.phone} set={set} error={errors.phone} placeholder="10-digit mobile number"/><Field label="Email address" id="email" type="email" value={form.email} set={set} error={errors.email}/><Field label="Complete address" id="address" value={form.address} set={set} error={errors.address} area full/></div></FormSection>
@@ -1823,90 +1862,215 @@ const initialProduction = [
   {date:'2026-06-10',project:'Atlas Data Labelling',sub:'Product Attribute Annotation',production:438,target:450}
 ];
 
-function ProductionModule({ currentUser }){
-  const now=new Date(); const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  
-  const assignedProjects = useMemo(() => {
-    const list = getProjects();
-    const assigned = [];
-    list.forEach(proj => {
-      if (proj.status === 'Active') {
-        proj.subProjects.forEach(sub => {
-          if (sub.status === 'Active' && sub.employees && sub.employees.includes(currentUser.email)) {
-            assigned.push({
-              id: sub.id,
-              name: proj.name,
-              sub: sub.name,
-              target: sub.dailyTarget,
-              unit: sub.unit
-            });
-          }
-        });
-      }
-    });
-    if (!assigned.length) {
-      return [
-        { id: 'SUB-ATL-01', name: 'Atlas Data Labelling', sub: 'Product Attribute Annotation', target: 450, unit: 'items' },
-        { id: 'SUB-NMB-01', name: 'Nimbus Validation', sub: 'Quality Review – Batch B', target: 400, unit: 'records' }
-      ];
-    }
-    return assigned;
-  }, [currentUser]);
+function ProductionModule({ currentUser }) {
+  const now = new Date(); const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 
-  const [records,setRecords]=useState(()=>{try{return JSON.parse(localStorage.getItem('vidyaatech-production'))||initialProduction}catch{return initialProduction}});
-  const [review,setReview]=useState(()=>{try{return (JSON.parse(localStorage.getItem('vidyaatech-qa-records'))||[]).find(r=>r.employee===currentUser.name&&r.date===today)}catch{return null}});
-  const existing=records.find(r=>r.date===today&&!r.noEntry);
-  
-  const [projectId,setProjectId]=useState(() => {
-    if (existing) {
-      const match = assignedProjects.find(p => p.name === existing.project);
-      if (match) return match.id;
-    }
-    return assignedProjects[0]?.id || '';
-  });
-  
-  const [quantity,setQuantity]=useState(existing?.production?.toString()||'');
-  const [month,setMonth]=useState(today.slice(0,7)); const [filterProject,setFilterProject]=useState('all'); const [message,setMessage]=useState('');
-  const selected = assignedProjects.find(p=>p.id===projectId) || assignedProjects[0];
+  const [assignments, setAssignments] = useState([]);
+  const [records, setRecords] = useState([]);
+  const [review, setReview] = useState(null);
+  const [projectId, setProjectId] = useState('');
+  const [quantity, setQuantity] = useState('');
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const [filterProject, setFilterProject] = useState('all');
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (assignedProjects.length && !projectId) {
-      setProjectId(assignedProjects[0].id);
-    }
-  }, [assignedProjects, projectId]);
-  const save=e=>{e.preventDefault();if(review?.status==='Approved')return;const qty=Number(quantity);if(!Number.isFinite(qty)||qty<0){setMessage('Enter a valid production quantity.');return}const next={date:today,project:selected.name,sub:selected.sub,production:qty,target:selected.target};const updated=[next,...records.filter(r=>r.date!==today)];setRecords(updated);localStorage.setItem('vidyaatech-production',JSON.stringify(updated));if(review?.status==='Rejected'){const qa=JSON.parse(localStorage.getItem('vidyaatech-qa-records')||'[]');const changed=qa.map(r=>r.id===review.id?{...r,status:'Pending',production:qty,comments:'',reviewedAt:null}:r);localStorage.setItem('vidyaatech-qa-records',JSON.stringify(changed));setReview({...review,status:'Pending',production:qty,comments:''})}setMessage(review?.status==='Rejected'?'Corrected production resubmitted for QC review.':'Today’s production has been saved successfully.');setTimeout(()=>setMessage(''),3000)};
-  const filtered=records.filter(r=>r.date.startsWith(month)&&(filterProject==='all'||r.project===filterProject)).sort((a,b)=>b.date.localeCompare(a.date));
-  const totals=filtered.reduce((a,r)=>({production:a.production+r.production,target:a.target+r.target,lag:a.lag+Math.max(0,r.target-r.production)}),{production:0,target:0,lag:0}); const achievement=totals.target?Math.round(totals.production/totals.target*1000)/10:0;
-  return <div className="production-page"><div className="employee-page-title"><div><span>DAILY WORK LOG</span><h1>Production</h1><p>Record today’s output and review your monthly performance.</p></div><div className="policy-chip"><LockKeyhole size={15}/><div><b>Today-only entries</b><small>Historical records are read-only</small></div></div></div>
-    <section className="production-layout"><form className="card production-form" onSubmit={save}><div className="employee-card-head"><div><h3>{review?.status==='Approved'?'Production approved':review?.status==='Rejected'?'Correct and resubmit production':existing?'Update today’s production':'Add today’s production'}</h3><p>{review?.status==='Approved'?'This record is locked and included in payroll.':'All fields are required'}</p></div><span className="form-date-badge"><CalendarCheck size={15}/> {now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</span></div>{review?.status==='Rejected'&&<div className="review-feedback rejected"><CircleAlert/><div><b>QC rejected this entry</b><span>{review.comments}</span></div></div>}{review?.status==='Approved'&&<div className="review-feedback approved"><ShieldCheck/><div><b>Approved by {review.reviewer||'Quality Control'}</b><span>No further changes can be made to this record.</span></div></div>}<div className="production-fields"><label className="field"><span>Production date <em>*</em></span><input type="date" value={today} min={today} max={today} readOnly/><small className="locked-help"><LockKeyhole size={11}/> Entries are accepted only for today</small></label><label className="field"><span>Assigned project <em>*</em></span><select value={projectId} onChange={e=>setProjectId(e.target.value)} disabled={review?.status==='Approved'}>{assignedProjects.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select></label><label className="field"><span>Sub-project</span><input value={selected.sub} readOnly/><small className="locked-help">Set automatically from your assignment</small></label><label className="field"><span>Production quantity <em>*</em></span><div className="quantity-field"><input type="number" min="0" step="1" placeholder="Enter completed quantity" value={quantity} onChange={e=>setQuantity(e.target.value)} disabled={review?.status==='Approved'}/><b>{selected.unit}</b></div></label></div><div className="target-hint"><Target size={17}/><div><span>Your daily target</span><b>{selected.target} {selected.unit}</b></div><em>{quantity!==''?`${Math.min(Math.round(Number(quantity)/selected.target*100),999)}% achieved`:'Target assigned'}</em></div>{message&&<div className={message.startsWith('Enter')?'production-message error':'production-message'}>{message.startsWith('Enter')?<CircleAlert size={16}/>:<CheckCircle2 size={16}/>} {message}</div>}{review?.status!=='Approved'&&<button className="primary production-submit"><CheckCircle2 size={17}/>{review?.status==='Rejected'?'Resubmit for review':existing?'Update today’s entry':'Submit production'}</button>}</form>
-      <aside className="card lag-explainer"><span className="lag-icon"><Clock3/></span><h3>How lag is calculated</h3><p>If your production is below the assigned target, the difference becomes pending lag.</p><div><span>Daily target</span><b>{selected.target}</b></div><div><span>Today’s output</span><b>{Number(quantity)||0}</b></div><div className="lag-result"><span>Estimated lag</span><b>{Math.max(0,selected.target-(Number(quantity)||0))} units</b></div><small>Lag is carried forward into monthly reporting and may affect payroll according to company policy.</small></aside></section>
-    <section className="production-totals"><div className="card"><span className="purple"><BarChart3/></span><div><small>Total production</small><b>{totals.production.toLocaleString()}</b><em>units this month</em></div></div><div className="card"><span className="blue"><Target/></span><div><small>Total target</small><b>{totals.target.toLocaleString()}</b><em>assigned units</em></div></div><div className="card"><span className="orange"><Clock3/></span><div><small>Total lag</small><b>{totals.lag.toLocaleString()}</b><em>pending units</em></div></div><div className="card"><span className="green"><TrendingUp/></span><div><small>Achievement</small><b>{achievement}%</b><em>of monthly target</em></div></div></section>
-    <section className="card production-history"><div className="history-head"><div><h3>Monthly production history</h3><p>Your submitted records and daily target status</p></div><div className="history-filters"><label><CalendarDays size={15}/><input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label><label><FolderKanban size={15}/><select value={filterProject} onChange={e=>setFilterProject(e.target.value)}><option value="all">All projects</option>{assignedProjects.map(p=><option key={p.id}>{p.name}</option>)}</select></label><button><Download size={15}/> Export</button></div></div><div className="table-scroll"><table className="production-table"><thead><tr><th>Date</th><th>Project</th><th>Sub-project</th><th>Production</th><th>Daily target</th><th>Status</th><th>Lag</th><th></th></tr></thead><tbody>{filtered.map(r=>{const lag=Math.max(0,r.target-r.production);const status=r.noEntry?'No Entry':lag===0?'Completed':'Pending';return <tr key={r.date+r.project}><td><b>{new Date(r.date+'T12:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</b></td><td><div className="history-project"><span style={{background:r.project.startsWith('Atlas')?'#7557f6':'#22a877'}}>{r.project[0]}</span><b>{r.project}</b></div></td><td>{r.sub}</td><td className="number-cell"><b>{r.noEntry?'—':r.production}</b></td><td className="number-cell">{r.target}</td><td><span className={`status-pill ${status.toLowerCase().replace(' ','-')}`}>{status==='Completed'?<CheckCircle2/>:status==='Pending'?<Clock3/>:<CircleAlert/>}{status}</span></td><td className="number-cell"><b className={lag?'lag-number':'zero-lag'}>{lag}</b></td><td>{r.date===today&&!r.noEntry?<button className="edit-today" title="Today’s entry can be edited">Edit</button>:<LockKeyhole size={13} className="row-lock"/>}</td></tr>})}{!filtered.length&&<tr><td colSpan="8"><div className="no-records"><FileBarChart/><b>No production records found</b><span>Try another month or project filter.</span></div></td></tr>}</tbody></table></div></section></div>
-}
+    let active = true;
+    setLoading(true); setError('');
+    Promise.all([
+      api.get('/api/v1/production/my-assignments'),
+      api.get('/api/v1/production/my-records')
+    ]).then(([assRes, recRes]) => {
+      if (!active) return;
+      const as = (assRes && assRes.data) || [];
+      const rs = (recRes && recRes.data) || [];
+      setAssignments(as);
+      setRecords(rs);
+      const todayRec = rs.find(r => r.productionDate === today);
+      setReview(todayRec || null);
+      if (as.length) setProjectId(String(as[0].assignmentId || as[0].id || ''));
+      setLoading(false);
+    }).catch((err) => {
+      if (!active) return;
+      setError(err.message || 'Failed to load production data.');
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [today]);
 
-function AttendanceModule({ currentUser }){
+  const selected = assignments.find(a => String(a.assignmentId || a.id) === String(projectId)) || assignments[0] || {};
+  const unit = selected.unitCode || selected.unit || '';
+  const target = selected.target ? String(selected.target) : '';
+
+  useEffect(() => {
+    if (assignments.length && !projectId) {
+      setProjectId(String(assignments[0].assignmentId || assignments[0].id || ''));
+    }
+  }, [assignments, projectId]);
+
+  const save = async (e) => {
+    e.preventDefault();
+    if (review && review.status === 'Approved') return;
+    const qty = Number(quantity);
+    if (!Number.isFinite(qty) || qty < 0) { setMessage('Enter a valid production quantity.'); return; }
+    if (!selected.assignmentId && !selected.id) { setMessage('No active assignment available.'); return; }
+
+    try {
+      setLoading(true);
+      const assignmentId = selected.assignmentId || selected.id;
+      await api.post('/api/v1/production/', {
+        productionDate: today,
+        assignmentId,
+        quantity: String(qty),
+        unitCode: unit,
+        employeeRemarks: ''
+      });
+      const recRes = await api.get('/api/v1/production/my-records');
+      const rs = (recRes && recRes.data) || [];
+      setRecords(rs);
+      const todayRec = rs.find(r => r.productionDate === today);
+      setReview(todayRec || null);
+      setMessage(review ? 'Corrected production resubmitted for QC review.' : 'Today’s production has been saved successfully.');
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err) {
+      setError(err.message || 'Failed to save production record.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = records.filter(r => r.productionDate.startsWith(month) && (filterProject === 'all' || r.project === filterProject)).sort((a, b) => b.productionDate.localeCompare(a.productionDate));
+  const totals = filtered.reduce((a, r) => ({
+    production: a.production + Number(r.productionQuantity || 0),
+    target: a.target + Number(r.targetQuantity || 0),
+    lag: a.lag + Math.max(0, Number(r.targetQuantity || 0) - Number(r.productionQuantity || 0))
+  }), { production: 0, target: 0, lag: 0 });
+  const achievement = totals.target ? Math.round(totals.production / totals.target * 1000) / 10 : 0;
+  const todayReview = review;
+  return <div className="production-page"><div className="employee-page-title"><div><span>DAILY WORK LOG</span><h1>Production</h1><p>Record today's output and review your monthly performance.</p></div><div className="policy-chip"><LockKeyhole size={15}/><div><b>Today-only entries</b><small>Historical records are read-only</small></div></div></div>
+    {loading && <div className="ems-loading" role="status">Loading production data&hellip;</div>}
+    {error && <div className="ems-alert error" role="alert">{error}</div>}
+    {!loading && (
+    <section className="production-layout"><form className="card production-form" onSubmit={save}><div className="employee-card-head"><div><h3>{todayReview?.status === 'Approved' ? 'Production approved' : todayReview?.status === 'Rejected' ? 'Correct and resubmit production' : todayReview ? 'Update today&rsquo;s production' : 'Add today&rsquo;s production'}</h3><p>{todayReview?.status === 'Approved' ? 'This record is locked and included in payroll.' : 'All fields are required'}</p></div><span className="form-date-badge"><CalendarCheck size={15}/> {now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</span></div>{todayReview?.status === 'Rejected' && <div className="review-feedback rejected"><CircleAlert/><div><b>QC rejected this entry</b><span>{todayReview.comments}</span></div></div>}{todayReview?.status === 'Approved' && <div className="review-feedback approved"><ShieldCheck/><div><b>Approved by {todayReview.reviewer || 'Quality Control'}</b><span>No further changes can be made to this record.</span></div></div>}
+      <div className="production-fields"><label className="field"><span>Production date <em>*</em></span><input type="date" value={today} min={today} max={today} readOnly/><small className="locked-help"><LockKeyhole size={11}/> Entries are accepted only for today</small></label><label className="field"><span>Assigned project <em>*</em></span><select value={projectId} onChange={e => setProjectId(e.target.value)} disabled={todayReview?.status === 'Approved'}>{assignments.map(a => <option value={String(a.assignmentId || a.id)} key={String(a.assignmentId || a.id)}>{a.projectName || a.project || a.name || 'Assignment'}</option>)}</select></label><label className="field"><span>Sub-project</span><input value={selected.subProjectName || selected.sub || ''} readOnly/><small className="locked-help">Set automatically from your assignment</small></label><label className="field"><span>Production quantity <em>*</em></span><div className="quantity-field"><input type="number" min="0" step="1" placeholder="Enter completed quantity" value={quantity} onChange={e => setQuantity(e.target.value)} disabled={todayReview?.status === 'Approved'}/><b>{unit}</b></div></label>
+      <div className="target-hint"><Target size={17}/><div><span>Your daily target</span><b>{target} {unit}</b></div><em>{quantity !== '' ? `${Math.min(Math.round(Number(quantity) / (Number(target) || 1) * 100), 999)}% achieved` : 'Target assigned'}</em></div>{message && <div className={message.startsWith('Enter') ? 'production-message error' : 'production-message'}>{message.startsWith('Enter') ? <CircleAlert size={16}/> : <CheckCircle2 size={16}/>} {message}</div>}{todayReview?.status !== 'Approved' && <button className="primary production-submit"><CheckCircle2 size={17}/>{todayReview?.status === 'Rejected' ? 'Resubmit for review' : todayReview ? 'Update today&rsquo;s entry' : 'Submit production'}</button>}</form>
+      <aside className="card lag-explainer"><span className="lag-icon"><Clock3/></span><h3>How lag is calculated</h3><p>If your production is below the assigned target, the difference becomes pending lag.</p><div><span>Daily target</span><b>{target}</b></div><div><span>Today&rsquo;s output</span><b>{Number(quantity) || 0}</b></div><div className="lag-result"><span>Estimated lag</span><b>{Math.max(0, Number(target) - (Number(quantity) || 0))} units</b></div><small>Lag is carried forward into monthly reporting and may affect payroll according to company policy.</small></aside></section>
+    )}
+    {!loading && (
+    <>
+    <section className="production-totals"><div className="card"><span className="purple"><BarChart3/></span><div><small>Total production</small><b>{totals.production.toLocaleString()}</b><em>units this month</em></div></div><div className="card"><span className="blue"><Target/></span><div><small>Total target</small><b>{totals.target.toLocaleString()}</b><em>assigned units</em></div></div><div className="card"><span className="orange"><Clock3/></span><div><small>Total lag</small><b>{totals.lag.toLocaleString()}</b><em>pending units</em></div></div><div className="card"><span className="green"><TrendingUp/></span><div><small>Achievement</small><b>{achievement}%</b><em>of monthly target</em></div></div></section>
+    <section className="card production-history"><div className="history-head"><div><h3>Monthly production history</h3><p>Your submitted records and daily target status</p></div><div className="history-filters"><label><CalendarDays size={15}/><input type="month" value={month} onChange={e => setMonth(e.target.value)}/></label><label><FolderKanban size={15}/><select value={filterProject} onChange={e => setFilterProject(e.target.value)}><option value="all">All projects</option>{assignments.map(a => <option key={String(a.assignmentId || a.id)}>{a.projectName || a.project || a.name || 'Assignment'}</option>)}</select></label><button><Download size={15}/> Export</button></div></div><div className="table-scroll"><table className="production-table"><thead><tr><th>Date</th><th>Project</th><th>Sub-project</th><th>Production</th><th>Daily target</th><th>Status</th><th>Lag</th><th></th></tr></thead><tbody>{filtered.map(r => { const lag = Math.max(0, Number(r.targetQuantity || 0) - Number(r.productionQuantity || 0)); const status = r.status === 'Approved' ? 'Completed' : r.status === 'Rejected' ? 'Rejected' : r.status === 'Pending' ? 'Pending' : 'Draft'; return <tr key={r.productionDate + r.assignmentId}><td><b>{new Date(r.productionDate + 'T12:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</b></td><td><div className="history-project"><span style={{background: (r.projectName || r.project || '').startsWith('Atlas') ? '#7557f6' : '#22a877'}}>{(r.projectName || r.project || '')[0]}</span><b>{r.projectName || r.project || '—'}</b></div></td><td>{r.subProjectName || r.sub || '—'}</td><td className="number-cell"><b>{r.productionQuantity || '—'}</b></td><td className="number-cell">{r.targetQuantity}</td><td><span className={`status-pill ${status.toLowerCase().replace(' ','-')}`}>{status === 'Completed' ? <CheckCircle2/> : status === 'Pending' ? <Clock3/> : <CircleAlert/>}{status}</span></td><td className="number-cell"><b className={lag ? 'lag-number' : 'zero-lag'}>{lag}</b></td><td>{r.productionDate === today && todayReview?.status !== 'Approved' ? <button className="edit-today" title="Today&rsquo;s entry can be edited">Edit</button> : <LockKeyhole size={13} className="row-lock"/>}</td></tr>})}{!filtered.length && <tr><td colSpan="8"><div className="no-records"><FileBarChart/><b>No production records found</b><span>Try another month or project filter.</span></div></td></tr>}</tbody></table></div></section>
+    </>
+    )}
+    </div>;
+    }
+
+function AttendanceModule({ currentUser }) {
   const now=new Date();const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  const storageKey=`vidyaatech-attendance-${currentUser.email}-${today}`;const [marked,setMarked]=useState(()=>localStorage.getItem(storageKey));const [choice,setChoice]=useState('Present');const [notice,setNotice]=useState('');
+  const [marked,setMarked]=useState(null);const [markedAt,setMarkedAt]=useState(null);const [choice,setChoice]=useState('Present');const [notice,setNotice]=useState('');const [error,setError]=useState('');const [loading,setLoading]=useState(false);
+  const [checkInLoading,setCheckInLoading]=useState(false);const [checkOutLoading,setCheckOutLoading]=useState(false);
+  const [monthlyRecords,setMonthlyRecords]=useState([]);const [monthlyLoading,setMonthlyLoading]=useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [leaveStart, setLeaveStart] = useState('2026-06-22');
   const [leaveEnd, setLeaveEnd] = useState('2026-06-24');
   const [leaveType, setLeaveType] = useState('Casual');
   const [leaveReason, setLeaveReason] = useState('');
+  const [leaveDayFraction, setLeaveDayFraction] = useState('Full');
+  const [halfDaySlot, setHalfDaySlot] = useState('First');
   const [leaveMsg, setLeaveMsg] = useState('');
 
-  const mark=()=>{if(marked)return;localStorage.setItem(storageKey,choice);setMarked(choice);setNotice('Attendance marked successfully. HR has been notified.');setTimeout(()=>setNotice(''),3000)};
+  useEffect(() => {
+    let active = true;
+    async function loadMonthly() {
+      setMonthlyLoading(true);
+      try {
+        const month = today.slice(0, 7);
+        const res = await api.get(`/api/v1/attendance/monthly`, {
+          params: { employeeRecordId: currentUser.id, month }
+        });
+        if (!active) return;
+        const records = (res && res.data && res.data.items) || [];
+        const todayRec = records.find(r => r.date === today);
+        if (todayRec) {
+          setMarked(todayRec.status);
+          setMarkedAt(todayRec.checkIn);
+        }
+        setMonthlyRecords(records);
+      } catch (e) {
+        // Backend may not be running in dev preview; fall back to localStorage (dev mock mode only)
+        if (IS_DEV_MOCK_MODE) {
+          const storageKey=`vidyaatech-attendance-${currentUser.email}-${today}`;
+          setMarked(localStorage.getItem(storageKey));
+        }
+      } finally {
+        if (active) setMonthlyLoading(false);
+      }
+    }
+    loadMonthly();
+    return () => { active = false; };
+  }, [currentUser.id, today]);
+
+  const checkIn = async () => {
+    if (marked) return;
+    setCheckInLoading(true);
+    try {
+      const res = await api.post('/api/v1/attendance/check-in');
+      if (res && res.data) {
+        setMarked(res.data.status || 'Present');
+        setMarkedAt(res.data.checkIn || new Date().toISOString());
+        setNotice('Attendance marked successfully.');
+      }
+    } catch (e) {
+      // Fall back to localStorage if backend unavailable (dev mock mode only)
+      if (IS_DEV_MOCK_MODE) {
+        const storageKey=`vidyaatech-attendance-${currentUser.email}-${today}`;
+        localStorage.setItem(storageKey, choice);
+        setMarked(choice);
+        setMarkedAt(new Date().toISOString());
+        setNotice('Attendance marked locally (backend unavailable).');
+      }
+      setCheckInLoading(false);
+    }
+  };
+
+  const checkOut = async () => {
+    if (!marked) return;
+    setCheckOutLoading(true);
+    try {
+      const res = await api.post('/api/v1/attendance/check-out');
+      if (res && res.data) {
+        setNotice('Checked out successfully.');
+      }
+    } catch (e) {
+      if (IS_DEV_MOCK_MODE) {
+        setNotice('Checked out locally (backend unavailable).');
+      }
+    } finally {
+      setCheckOutLoading(false);
+    }
+  };
+
   const base=[['01','Present'],['02','Present'],['03','WFH'],['04','Present'],['05','Leave'],['08','Present'],['09','Present'],['10','Half Day'],['11','Present'],['12','Present'],['15','Present'],['16','WFH'],['17','Present'],['18','Present']];
-  
+
   const entries = [];
   for (let day = 1; day <= 30; day++) {
     const dStr = `2026-06-${String(day).padStart(2, '0')}`;
-    const status = localStorage.getItem(`vidyaatech-attendance-${currentUser.email}-${dStr}`);
-    if (status) {
-      entries.push([String(day).padStart(2, '0'), status]);
+    const rec = monthlyRecords.find(r => r.date === dStr);
+    if (rec) {
+      entries.push([String(day).padStart(2, '0'), rec.status]);
     } else {
-      const seedVal = base.find(x => x[0] === String(day).padStart(2, '0'));
-      if (seedVal) {
-        entries.push(seedVal);
+      if (IS_DEV_MOCK_MODE) {
+        const status = localStorage.getItem(`vidyaatech-attendance-${currentUser.email}-${dStr}`);
+        if (status) {
+          entries.push([String(day).padStart(2, '0'), status]);
+        } else {
+          const seedVal = base.find(x => x[0] === String(day).padStart(2, '0'));
+          if (seedVal) {
+            entries.push(seedVal);
+          }
+        }
       }
     }
   }
@@ -1917,32 +2081,40 @@ function AttendanceModule({ currentUser }){
   const working=19;const absent=Math.max(0,working-entries.length);const pct=Math.round(present/working*1000)/10;
   const options=[['Present',CheckCircle2,'I am working from the office'],['Work From Home',Home,'I am working remotely today'],['Half Day',Clock3,'I am working a partial day'],['Leave',Palmtree,'Available only with approved leave']];
 
-  const requestLeaveSubmit = (e) => {
+  const requestLeaveSubmit = async (e) => {
     e.preventDefault();
-    const newLeave = {
-      id: 'LV-' + Math.floor(Math.random() * 9000 + 1000),
-      employeeEmail: currentUser.email,
-      employeeName: currentUser.name,
-      startDate: leaveStart,
-      endDate: leaveEnd,
-      type: leaveType,
-      reason: leaveReason,
-      status: 'Pending',
-      remarks: ''
-    };
-    const leaves = getLeaves();
-    saveLeaves([...leaves, newLeave]);
-    addNotification('Anjali Roy', 'info', 'Leave Request Submitted', `${currentUser.name} requested leave from ${leaveStart} to ${leaveEnd}.`);
-    
-    setLeaveMsg('Leave request submitted to HR for approval.');
-    setLeaveOpen(false);
-    setLeaveReason('');
-    setTimeout(() => setLeaveMsg(''), 4000);
+    if (!leaveReason.trim()) { setError('Please provide a reason for your leave.'); return; }
+    setLoading(true); setError('');
+    try {
+      const res = await api.post('/api/v1/leave/apply', {
+        startDate: leaveStart,
+        endDate: leaveEnd,
+        type: leaveType,
+        reason: leaveReason.trim(),
+        dayFraction: leaveDayFraction,
+        halfDaySlot: leaveDayFraction === 'Half' ? halfDaySlot : 'Full'
+      });
+      if (!active) return;
+      const created = res && res.data ? res.data : res;
+      setLeaveMsg('Leave request submitted to HR for approval.');
+      setLeaveOpen(false);
+      setLeaveReason('');
+      setTimeout(() => setLeaveMsg(''), 4000);
+      await loadMonthly();
+    } catch (err) {
+      if (!active) return;
+      setError(err.message || 'Failed to submit leave request.');
+      setLoading(false);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const [leaveLoading, setLeaveLoading] = useState(false);
 
   return <div className="module-page"><div className="employee-page-title"><div><span>DAILY ATTENDANCE</span><h1>Attendance</h1><p>Mark today’s status and review your monthly attendance.</p></div><div className="policy-chip"><CalendarCheck/><div><b>{now.toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'short'})}</b><small>Current date only</small></div></div></div>
     {leaveMsg && <div className="module-success"><CheckCircle2/><span>{leaveMsg}</span></div>}
-    <section className="attendance-module-grid"><div className="card attendance-marker"><div className="module-card-title"><div><h3>{marked?'Attendance recorded':'How are you working today?'}</h3><p>Your attendance can only be submitted once per day.</p></div>{marked&&<span className="recorded-pill"><CheckCircle2/> Submitted</span>}</div>{marked?<div className="attendance-confirm"><span><CheckCircle2/></span><div><small>TODAY’S STATUS</small><h2>{marked}</h2><p>Recorded on {now.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})} at {new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</p></div><LockKeyhole/></div>:<><div className="attendance-options">{options.map(([name,Icon,text])=><button key={name} className={choice===name?'selected':''} onClick={()=>setChoice(name)} disabled={name==='Leave'}><span><Icon/></span><div><b>{name}</b><small>{text}</small></div>{name==='Leave'?<em>Approval required</em>:<i/>}</button>)}</div><div className="today-lock"><LockKeyhole/><span>Attendance date</span><b>{now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</b></div><button className="primary mark-attendance" onClick={mark}><CalendarCheck/> Mark attendance</button></>}{notice&&<div className="production-message"><CheckCircle2/>{notice}</div>}</div>
+    {marked ? <div className="attendance-confirm"><span><CheckCircle2/></span><div><small>TODAY'S STATUS</small><h2>{marked}</h2><p>Recorded on {markedAt ? new Date(markedAt).toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'}) : now.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})} at {markedAt ? new Date(markedAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</p></div><LockKeyhole/></div> : <><div className="attendance-options">{options.map(([name,Icon,text])=><button key={name} className={choice===name?'selected':''} onClick={()=>setChoice(name)} disabled={name==='Leave' || marked}><span><Icon/></span><div><b>{name}</b><small>{text}</small></div>{name==='Leave'?<em>Approval required</em>:<i/>}</button>)}</div><div className="today-lock"><LockKeyhole/><span>Attendance date</span><b>{now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</b></div><div style={{ display: 'flex', gap: '8px' }}>{marked ? <button className="primary mark-attendance" onClick={checkOut} disabled={checkOutLoading}><Clock3/> Check Out{checkOutLoading && '…'}</button> : <button className="primary mark-attendance" onClick={checkIn} disabled={checkInLoading}><CalendarCheck/> Check In{checkInLoading && '…'}</button>}</div></>}{notice&&<div className="production-message"><CheckCircle2/>{notice}</div>}</div>
       <aside className="card attendance-rules"><span><ShieldCheck/></span><h3>Attendance policy</h3><ul><li>Mark attendance once each working day.</li><li>Past and future dates cannot be selected.</li><li>Approved leave appears automatically.</li><li>Contact HR if a correction is needed.</li></ul><button onClick={() => setLeaveOpen(true)}><CalendarClock size={13}/> Request leave from HR</button></aside></section>
     <section className="attendance-summary"><SummaryTile icon={CheckCircle2} tone="green" label="Present days" value={(counts.Present||0)+(counts.WFH||0)} note={`${counts.WFH||0} work from home`}/><SummaryTile icon={CircleAlert} tone="red" label="Absent days" value={absent} note="Unmarked working days"/><SummaryTile icon={Palmtree} tone="orange" label="Leave days" value={(counts.Leave||0)+(counts['On Approved Leave']||0)} note="Approved leave"/><SummaryTile icon={CalendarDays} tone="blue" label="Working days" value={working} note="June 2026"/><SummaryTile icon={TrendingUp} tone="purple" label="Attendance" value={`${pct}%`} note="Monthly percentage"/></section>
     <section className="card attendance-log"><div className="history-head"><div><h3>June attendance log</h3><p>Your daily status for the current month</p></div><label className="month-filter"><CalendarDays/><input type="month" value="2026-06" readOnly/></label></div><div className="attendance-log-grid">{entries.slice().reverse().map(([day,status])=><div key={day+status}><span>{day}<small>Jun</small></span><div><b>{status}</b><small>{status==='WFH'?'Remote attendance':status==='Half Day'?'Partial working day':status==='Leave'||status==='On Approved Leave'?'Approved leave':'Office attendance'}</small></div><em className={status.toLowerCase().replaceAll(' ','-')}>{status}</em></div>)}</div></section>
@@ -1982,6 +2154,22 @@ function AttendanceModule({ currentUser }){
                 <span>Reason for Leave *</span>
                 <textarea value={leaveReason} onChange={e => setLeaveReason(e.target.value)} required placeholder="Provide detail reason for the leave..." style={{ height: '70px' }} />
               </label>
+              <label className="field full">
+                <span>Day Fraction *</span>
+                <select value={leaveDayFraction} onChange={e => setLeaveDayFraction(e.target.value)} required>
+                  <option value="Full">Full day</option>
+                  <option value="Half">Half day</option>
+                </select>
+              </label>
+              {leaveDayFraction === 'Half' && (
+                <label className="field full">
+                  <span>Half-day Slot *</span>
+                  <select value={halfDaySlot} onChange={e => setHalfDaySlot(e.target.value)} required>
+                    <option value="First">First half (morning)</option>
+                    <option value="Second">Second half (afternoon)</option>
+                  </select>
+                </label>
+              )}
             </div>
           </div>
           <div className="modal-actions">
@@ -1992,68 +2180,499 @@ function AttendanceModule({ currentUser }){
       </div>
     )}
   </div>
+function HRAttendanceAdminModule() {
+  // Role guard: only HR can view cross-employee attendance
+  const emps = getEmployees();
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  const attendanceSummary = emps.map(e => {
+    let present = 0, wfh = 0, half = 0, leave = 0, absent = 0, markedDays = 0;
+    for (let day = 1; day <= 30; day++) {
+      const dStr = `2026-06-${String(day).padStart(2, '0')}`;
+      let status = null;
+      if (IS_DEV_MOCK_MODE) {
+        status = localStorage.getItem(`vidyaatech-attendance-${e.email}-${dStr}`);
+      }
+      if (status) {
+        markedDays++;
+        if (status === 'Present') present++;
+        else if (status === 'WFH') wfh++;
+        else if (status === 'Half Day') half++;
+        else if (status === 'Leave' || status === 'On Approved Leave') leave++;
+      } else {
+        absent++;
+      }
+    }
+    const pct = markedDays > 0 ? Math.round(((present + wfh + half * 0.5 + leave) / markedDays) * 1000) / 10 : 0;
+    return { ...e, present, wfh, half, leave, absent, markedDays, pct };
+  });
+
+  return (
+    <div className="module-page">
+      <div className="employee-page-title">
+        <div>
+          <span>HR ATTENDANCE ADMINISTRATION</span>
+          <h1>Workforce Attendance</h1>
+          <p>Review and administer attendance records for all employees across Vidyaatech.</p>
+        </div>
+      </div>
+
+      <section className="metrics" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: '20px' }}>
+        <SummaryTile icon={Users} tone="purple" label="Total Employees" value={emps.length} note="Across all departments"/>
+        <SummaryTile icon={CheckCircle2} tone="green" label="Marked Today" value={attendanceSummary.filter(a => a.markedDays > 0).length} note="Employees with June records"/>
+        <SummaryTile icon={CalendarDays} tone="blue" label="Avg Attendance" value={`${Math.round(attendanceSummary.reduce((s, a) => s + a.pct, 0) / Math.max(emps.length, 1))}%`} note="Monthly average"/>
+        <SummaryTile icon={CircleAlert} tone="red" label="Absent Today" value={attendanceSummary.reduce((s, a) => s + a.absent, 0)} note="Unmarked working days"/>
+      </section>
+
+      <div className="card" style={{ padding: '20px' }}>
+        <div className="history-head">
+          <div>
+            <h3>Employee Attendance Register — June 2026</h3>
+            <p>Cross-employee attendance records for HR administration.</p>
+          </div>
+        </div>
+        <div className="table-scroll" style={{ marginTop: '15px' }}>
+          <table className="production-table">
+            <thead>
+              <tr>
+                <th scope="col">Employee</th>
+                <th scope="col">Role</th>
+                <th scope="col" className="number-cell">Department</th>
+                <th scope="col" className="number-cell">Present</th>
+                <th scope="col" className="number-cell">WFH</th>
+                <th scope="col" className="number-cell">Half Day</th>
+                <th scope="col" className="number-cell">Leave</th>
+                <th scope="col" className="number-cell">Absent</th>
+                <th scope="col" className="number-cell">Attendance %</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {attendanceSummary.map(a => (
+                <tr key={a.email}>
+                  <td>
+                    <div className="person">
+                      <span style={{ background: a.tint }}>{a.avatar}</span>
+                      <div><b>{a.name}</b><small>{a.email}</small></div>
+                    </div>
+                  </td>
+                  <td>{a.role}</td>
+                  <td className="number-cell">{a.department}</td>
+                  <td className="number-cell">{a.present}</td>
+                  <td className="number-cell">{a.wfh}</td>
+                  <td className="number-cell">{a.half}</td>
+                  <td className="number-cell">{a.leave}</td>
+                  <td className="number-cell">{a.absent}</td>
+                  <td className="number-cell"><b>{a.pct}%</b></td>
+                  <td>
+                    <span className={`status-pill ${a.pct >= 80 ? 'green' : a.pct >= 50 ? 'amber' : 'red'}`} role="status" aria-label={a.pct >= 80 ? 'Good attendance' : a.pct >= 50 ? 'Needs attention' : 'Poor attendance'}>
+                      {a.pct >= 80 ? <CheckCircle2 size={11} /> : a.pct >= 50 ? <Clock3 size={11} /> : <CircleAlert size={11} />}
+                      {a.pct >= 80 ? 'Good' : a.pct >= 50 ? 'Needs Attention' : 'Poor'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+              {!attendanceSummary.length && (
+                <tr>
+                  <td colSpan="10" style={{ textAlign: 'center', padding: '20px', color: '#aaa' }}>
+                    No employee attendance records found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
 }
 function SummaryTile({icon:Icon,tone,label,value,note}){return <div className="card"><span className={tone}><Icon/></span><div><small>{label}</small><b>{value}</b><em>{note}</em></div></div>}
 
-const seedGrievances=[{id:'GRV-1042',subject:'May payslip deduction clarification',category:'Payroll',description:'Requesting clarification on the professional tax deduction.',date:'12 Jun 2026',status:'In Progress',reply:'HR Payroll is reviewing the salary statement.',employee:'Aarav Mehta'},{id:'GRV-0984',subject:'VPN access during WFH',category:'IT Support',description:'Unable to connect to the project VPN from home.',date:'27 May 2026',status:'Resolved',reply:'VPN profile was reset and access restored.',employee:'Aarav Mehta'}];
+const seedGrievances=[{id:'GRV-1042',subject:'May payslip deduction clarification',category:'Payroll',description:'Requesting clarification on the professional tax deduction.',date:'12 Jun 2026',status:'In Progress',reply:'HR Payroll is reviewing the salary statement.',employee:'EMP-001'},{id:'GRV-0984',subject:'VPN access during WFH',category:'IT Support',description:'Unable to connect to the project VPN from home.',date:'27 May 2026',status:'Resolved',reply:'VPN profile was reset and access restored.',employee:'EMP-001'}];
 
-function GrievancesModule({ currentUser }){
-  const [items,setItems]=useState(()=>{try{return JSON.parse(localStorage.getItem('vidyaatech-grievances'))||seedGrievances}catch{return seedGrievances}});const [open,setOpen]=useState(false);const [form,setForm]=useState({subject:'',category:'',description:'',file:null});const [error,setError]=useState('');const [sent,setSent]=useState(false);const [filter,setFilter]=useState('All');
-  const shown=items.filter(i=>(filter==='All'||i.status===filter) && (i.employee === currentUser.name || !i.employee));
-  const submit=e=>{e.preventDefault();if(!form.subject.trim()||!form.category||form.description.trim().length<10){setError('Complete the subject, category and a description of at least 10 characters.');return}const next={id:`GRV-${String(1050+items.length).padStart(4,'0')}`,employee:currentUser.name,subject:form.subject,category:form.category,description:form.description,date:'19 Jun 2026',status:'Open',attachment:form.file?.name,reply:'Awaiting review by the HR team.',history:[{sender:currentUser.name,message:form.description,timestamp:new Date().toLocaleDateString('en-IN')}]};const updated=[next,...items];setItems(updated);localStorage.setItem('vidyaatech-grievances',JSON.stringify(updated));setForm({subject:'',category:'',description:'',file:null});setOpen(false);setSent(true);setTimeout(()=>setSent(false),3500)};
+function GrievancesModule({ currentUser }) {
+  const [items, setItems] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ subject: '', category: '', description: '', file: null });
+  const [error, setError] = useState('');
+  const [sent, setSent] = useState(false);
+  const [filter, setFilter] = useState('All');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    api.get('/api/v1/grievances', { params: { employeeRecordId: currentUser.id } })
+      .then((res) => {
+        if (!active) return;
+        const items = (res && res.data && res.data.items) || [];
+        setItems(Array.isArray(items) ? items : (items.items || items.records || []));
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (IS_DEV_MOCK_MODE) {
+          try {
+            const stored = JSON.parse(localStorage.getItem('vidyaatech-grievances')) || seedGrievances;
+            setItems(stored.filter(i => i.employee === currentUser.name || !i.employee));
+          } catch { setItems(seedGrievances.filter(i => i.employee === currentUser.name || !i.employee)); }
+        }
+        setLoading(false);
+      });
+    return () => { active = false; };
+  }, [currentUser.id]);
+
+  const shown = items.filter(i => (filter === 'All' || i.status === filter) && (i.employee === currentUser.name || !i.employee));
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!form.subject.trim() || !form.category || form.description.trim().length < 10) {
+      setError('Complete the subject, category and a description of at least 10 characters.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await api.post('/api/v1/grievances', {
+        subject: form.subject.trim(),
+        description: form.description.trim(),
+      });
+      if (!active) return;
+      setForm({ subject: '', category: '', description: '', file: null });
+      setOpen(false);
+      setSent(true);
+      setTimeout(() => setSent(false), 3500);
+    } catch (err) {
+      if (IS_DEV_MOCK_MODE) {
+        // Fall back to localStorage (dev mock mode only)
+        const next = {
+          id: 'GRV-' + String(1050 + items.length).padStart(4, '0'),
+          employee: currentUser.name,
+          subject: form.subject,
+          category: form.category,
+          description: form.description,
+          date: new Date().toISOString().slice(0, 10),
+          status: 'Pending',
+          attachment: form.file?.name,
+          reply: 'Awaiting review by the HR team.',
+          history: [{ sender: currentUser.name, message: form.description, timestamp: new Date().toLocaleDateString('en-IN') }],
+        };
+        const updated = [next, ...items];
+        setItems(updated);
+        localStorage.setItem('vidyaatech-grievances', JSON.stringify(updated));
+      }
+      setForm({ subject: '', category: '', description: '', file: null });
+      setOpen(false);
+      setSent(true);
+      setTimeout(() => setSent(false), 3500);
+    } finally {
+      setLoading(false);
+    }
+  };
   return <div className="module-page"><div className="employee-page-title"><div><span>EMPLOYEE SUPPORT</span><h1>Grievances</h1><p>Raise workplace concerns securely and track HR responses.</p></div><button className="primary" onClick={()=>setOpen(true)}><Plus/> New grievance</button></div>{sent&&<div className="module-success"><CheckCircle2/><div><b>Grievance submitted to HR</b><span>You’ll receive a notification when its status changes.</span></div></div>}
     <section className="grievance-stats"><SummaryTile icon={MessageSquareWarning} tone="purple" label="Total raised" value={shown.length} note="Your submissions"/><SummaryTile icon={Clock3} tone="orange" label="Open / in progress" value={shown.filter(i=>['Open','In Progress'].includes(i.status)).length} note="Awaiting HR action"/><SummaryTile icon={CheckCircle2} tone="green" label="Resolved" value={shown.filter(i=>['Resolved','Closed'].includes(i.status)).length} note="Completed cases"/></section>
     <section className="card grievance-list"><div className="history-head"><div><h3>My grievances</h3><p>Only you and authorized HR staff can view these records.</p></div><div className="status-filters">{['All','Open','In Progress','Resolved','Closed'].map(x=><button className={filter===x?'active':''} onClick={()=>setFilter(x)} key={x}>{x}</button>)}</div></div><div className="grievance-items">{shown.map(item=><article key={item.id}><div className="grievance-main"><div className="ticket-icon"><MessageSquareWarning/></div><div><div className="ticket-meta"><span>{item.id}</span><em>{item.category}</em><small>{item.date}</small></div><h3>{item.subject}</h3><p>{item.description}</p>{item.attachment&&<span className="attachment-chip"><Paperclip/>{item.attachment}</span>}</div></div><div className="ticket-side"><span className={`ticket-status ${item.status.toLowerCase().replace(' ','-')}`}>{item.status}</span><div><small>Latest HR update</small><p>{item.reply}</p></div><button>View conversation <ChevronRight/></button></div></article>)}{!shown.length&&<div className="no-records"><MessageSquareWarning/><b>No matching grievances</b><span>Your submitted concerns will appear here.</span></div>}</div></section>
     {open&&<div className="modal-backdrop"><form className="grievance-modal" onSubmit={submit}><div className="modal-title"><div><span><MessageSquareWarning/></span><div><h2>Raise a grievance</h2><p>Your submission goes directly to the HR team.</p></div></div><button type="button" onClick={()=>setOpen(false)}><X/></button></div><div className="modal-body"><label className="field"><span>Subject <em>*</em></span><input value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})} placeholder="Briefly summarize your concern"/></label><label className="field"><span>Category <em>*</em></span><select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option value="">Select a category</option>{['Payroll','Attendance','Leave','IT Support','Workplace Issue','Management','Others'].map(x=><option key={x}>{x}</option>)}</select></label><label className="field"><span>Description <em>*</em></span><textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Describe the issue and any relevant dates or context"/></label><label className="grievance-upload"><Paperclip/><div><b>{form.file?.name||'Add an optional attachment'}</b><span>PDF, DOC, JPG or PNG · Up to 5 MB</span></div><input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={e=>setForm({...form,file:e.target.files[0]})}/></label>{error&&<div className="production-message error"><CircleAlert/>{error}</div>}</div><div className="modal-actions"><button type="button" onClick={()=>setOpen(false)}>Cancel</button><button className="primary"><Send/> Submit to HR</button></div></form></div>}</div>
 }
 
-const payslips=[{month:'May 2026',fy:'2026–27',period:'01–31 May 2026',basic:28000,allowances:8200,deductions:1640,target:'96.2%',lag:18,net:34560,credit:'31 May 2026',new:true},{month:'April 2026',fy:'2026–27',period:'01–30 Apr 2026',basic:28000,allowances:7800,deductions:1510,target:'94.8%',lag:24,net:34290,credit:'30 Apr 2026'},{month:'March 2026',fy:'2025–26',period:'01–31 Mar 2026',basic:27500,allowances:8100,deductions:1475,target:'101.4%',lag:0,net:34125,credit:'31 Mar 2026'},{month:'February 2026',fy:'2025–26',period:'01–28 Feb 2026',basic:27500,allowances:7450,deductions:1820,target:'91.6%',lag:46,net:33130,credit:'28 Feb 2026'}];
+const payslips=[];
 
-function makePayslipPdf(p){const rows=['VIDYAATECH OPERATIONS HUB','MONTHLY SALARY SLIP',`Employee: ${p.employeeName || 'Aarav Mehta'}`,`Employee ID: ${p.employeeId || 'WB-EMP-0142'}`,`Designation: ${p.role || 'Senior Associate'}`,`Department: ${p.department || 'Data Operations'}`,`Pay Period: ${p.period}`,'',`Basic Salary: INR ${p.basic.toLocaleString('en-IN')}`,`Allowances: INR ${p.allowances.toLocaleString('en-IN')}`,`Deductions: INR ${p.deductions.toLocaleString('en-IN')}`,`Target Achievement: ${p.target}`,`Production Lag: ${p.lag} units`,`Net Salary: INR ${p.net.toLocaleString('en-IN')}`,`Salary Credit Date: ${p.credit}`];const esc=s=>s.replace(/[()\\]/g,'\\$&');let content='BT\n/F1 12 Tf\n50 790 Td\n';rows.forEach((r,i)=>{content+=i?'0 -32 Td\n':'';content+=`(${esc(r)}) Tj\n`});content+='ET';const objs=[null,'<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',`<< /Length ${content.length} >>\nstream\n${content}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];let pdf='%PDF-1.4\n',offsets=[0];for(let i=1;i<objs.length;i++){offsets[i]=pdf.length;pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`}const xref=pdf.length;pdf+=`xref\n0 ${objs.length}\n0000000000 65535 f \n`;for(let i=1;i<objs.length;i++)pdf+=`${String(offsets[i]).padStart(10,'0')} 00000 n \n`;pdf+=`trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=`${(p.employeeName || 'Aarav_Mehta').replace(' ','_')}_Payslip_${p.month.replace(' ','_')}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function makePayslipPdf(p){const rows=['VIDYAATECH OPERATIONS HUB','MONTHLY SALARY SLIP',`Employee: ${p.employeeName || 'EMP-XXXX'}`,`Employee ID: ${p.employeeId || 'WB-EMP-0142'}`,`Designation: ${p.role || 'Senior Associate'}`,`Department: ${p.department || 'Data Operations'}`,`Pay Period: ${p.period}`,'',`Basic Salary: INR ${p.basic.toLocaleString('en-IN')}`,`Allowances: INR ${p.allowances.toLocaleString('en-IN')}`,`Deductions: INR ${p.deductions.toLocaleString('en-IN')}`,`Target Achievement: ${p.target}`,`Production Lag: ${p.lag} units`,`Net Salary: INR ${p.net.toLocaleString('en-IN')}`,`Salary Credit Date: ${p.credit}`];const esc=s=>s.replace(/[()\\]/g,'\\$&');let content='BT\n/F1 12 Tf\n50 790 Td\n';rows.forEach((r,i)=>{content+=i?'0 -32 Td\n':'';content+=`(${esc(r)}) Tj\n`});content+='ET';const objs=[null,'<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',`<< /Length ${content.length} >>\nstream\n${content}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];let pdf='%PDF-1.4\n',offsets=[0];for(let i=1;i<objs.length;i++){offsets[i]=pdf.length;pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`}const xref=pdf.length;pdf+=`xref\n0 ${objs.length}\n0000000000 65535 f \n`;for(let i=1;i<objs.length;i++)pdf+=`${String(offsets[i]).padStart(10,'0')} 00000 n \n`;pdf+=`trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=`${(p.employeeName || 'EMP_XXXX').replace(' ','_')}_Payslip_${p.month.replace(' ','_')}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 
-function PayslipsModule({ currentUser }){const [query,setQuery]=useState('');const [fy,setFy]=useState('All');
-  const userPayslips=[{month:'May 2026',fy:'2026–27',period:'01–31 May 2026',basic:currentUser.baseSalary || 28000,allowances:8200,deductions:1640,target:'96.2%',lag:18,net:(currentUser.baseSalary || 28000) + 6560,credit:'31 May 2026',new:true},{month:'April 2026',fy:'2026–27',period:'01–30 Apr 2026',basic:currentUser.baseSalary || 28000,allowances:7800,deductions:1510,target:'94.8%',lag:24,net:(currentUser.baseSalary || 28000) + 6290,credit:'30 Apr 2026'}];
-  const [selected,setSelected]=useState(userPayslips[0]);const shown=userPayslips.filter(p=>(fy==='All'||p.fy===fy)&&p.month.toLowerCase().includes(query.toLowerCase()));
+function PayslipsModule({ currentUser }) {
+  const [query, setQuery] = useState('');
+  const [fy, setFy] = useState('All');
+  const [payroll, setPayroll] = useState(null);
+  const [payrollLoading, setPayrollLoading] = useState(false);
+  const [payrollError, setPayrollError] = useState('');
+  const [payslips, setPayslips] = useState([]);
+  const [payslipsLoading, setPayslipsLoading] = useState(false);
+  const [payslipsError, setPayslipsError] = useState('');
+  const [downloading, setDownloading] = useState(null);
+
+  // Working days calculation for the current month
+  const now = new Date();
+  const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const lastOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  let scheduledWorkingDays = 0;
+  for (let d = new Date(firstOfMonth); d <= lastOfMonth; d.setDate(d.getDate() + 1)) {
+    const dayOfWeek = d.getDay();
+    if (dayOfWeek !== 0 && dayOfWeek !== 6) scheduledWorkingDays++;
+  }
+
+  useEffect(() => {
+    let active = true;
+    const from = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+    const to = now.toISOString().slice(0, 10);
+
+    setPayrollLoading(true);
+    api.get(`/api/v1/production/payroll`, {
+      params: { employeeRecordId: currentUser.id, from, to }
+    })
+      .then((res) => {
+        if (!active) return;
+        setPayroll(res);
+        setPayrollLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setPayrollError(err.message || 'Unable to load your payroll.');
+        setPayrollLoading(false);
+      });
+    return () => { active = false; };
+  }, [currentUser.id]);
+
+  useEffect(() => {
+    let active = true;
+    setPayslipsLoading(true);
+    api.get(`/api/v1/payslips`, {
+      params: { employeeRecordId: currentUser.id }
+    })
+      .then((res) => {
+        if (!active) return;
+        const items = (res && res.data) || [];
+        setPayslips(Array.isArray(items) ? items : (items.items || items.records || []));
+        setPayslipsLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setPayslipsError(err.message || 'Unable to load your payslips.');
+        setPayslipsLoading(false);
+      });
+    return () => { active = false; };
+  }, [currentUser.id]);
+
+  const handleDownload = async (payslip) => {
+    if (!payslip || !payslip._id) return;
+    setDownloading(payslip._id);
+    try {
+      const blob = await api.download(`/api/v1/payslips/${payslip._id}/download`);
+      const url = URL.createObjectURL(blob);
+      const anchor = window.document.createElement('a');
+      anchor.href = url;
+      anchor.download = `payslip-${payslip.periodStart || payslip.month}-to-${payslip.periodEnd || ''}.pdf`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setPayslipsError(err.message || 'Payslip download failed.');
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  const userPayslips = payslips.length > 0 ? payslips : [];
+  const [selected, setSelected] = useState(userPayslips[0]);
+  const shown = userPayslips.filter(p => (fy === 'All' || p.fy === fy) && p.month.toLowerCase().includes(query.toLowerCase()));
+
   const handlePrint = (p) => {
+    const dailyRate = p.workingDays > 0 ? Math.round((p.basic || 0) / p.workingDays) : 0;
+    const unpaidDeduction = dailyRate * (p.unpaidLeave || 0);
     const details = {
       ...p,
       employeeName: currentUser.name,
       employeeId: currentUser.id,
       role: currentUser.role,
-      department: currentUser.department || 'Data Operations'
+      department: currentUser.department || 'Data Operations',
+      workingDays: p.workingDays || scheduledWorkingDays,
+      paidLeave: p.paidLeave || 0,
+      unpaidLeave: p.unpaidLeave || 0,
+      dailyRate,
+      unpaidDeduction,
+      grossEarning: p.basic || 0,
+      netBaseEarning: (p.basic || 0) - unpaidDeduction
     };
     makePayslipPdf(details);
   };
-  return <div className="module-page"><div className="employee-page-title"><div><span>COMPENSATION</span><h1>Payslips</h1><p>Securely view and download your monthly salary statements.</p></div><div className="secure-doc"><ShieldCheck/><div><b>Private documents</b><small>Visible only to you and authorized HR</small></div></div></div><div className="new-payslip-banner"><span><Bell/></span><div><b>Your May 2026 payslip is ready</b><p>Uploaded by HR Payroll · 31 May 2026</p></div><button onClick={()=>setSelected(userPayslips[0])}>View payslip <ChevronRight/></button></div>
-  <section className="payslip-layout"><div className="card payslip-history"><div className="history-head"><div><h3>Payslip history</h3><p>{userPayslips.length} salary slips issued</p></div><div className="payslip-search"><label><Search/><input placeholder="Search month..." value={query} onChange={e=>setQuery(e.target.value)}/></label><select value={fy} onChange={e=>setFy(e.target.value)}><option>All</option><option>2026–27</option><option>2025–26</option></select></div></div><div className="payslip-items">{shown.map(p=><button className={selected.month===p.month?'selected':''} key={p.month} onClick={()=>setSelected(p)}><span className="pdf-icon"><FileText/></span><div><b>{p.month} payslip {p.new&&<em>NEW</em>}</b><small>Financial year {p.fy} · Credited {p.credit}</small></div><strong>₹{p.net.toLocaleString('en-IN')}</strong><ChevronRight/></button>)}</div></div>
-    <aside className="card payslip-preview"><div className="slip-heading"><div><span className="slip-logo"><TrendingUp/></span><div><b>Vidyaatech Operations</b><small>SALARY SLIP</small></div></div><em>{selected.month}</em></div><div className="employee-slip-info"><div><small>Employee name</small><b>{currentUser.name}</b></div><div><small>Employee ID</small><b>{currentUser.id}</b></div><div><small>Designation</small><b>{currentUser.role}</b></div><div><small>Department</small><b>{currentUser.department || 'Data Operations'}</b></div><div><small>Pay period</small><b>{selected.period}</b></div><div><small>Credit date</small><b>{selected.credit}</b></div></div><div className="salary-lines"><div><span>Basic salary</span><b>₹{selected.basic.toLocaleString('en-IN')}</b></div><div><span>Allowances</span><b className="positive">+ ₹{selected.allowances.toLocaleString('en-IN')}</b></div><div><span>Deductions</span><b className="negative">− ₹{selected.deductions.toLocaleString('en-IN')}</b></div></div><div className="performance-pay"><div><Target/><span>Target achievement</span><b>{selected.target}</b></div><div><Clock3/><span>Production lag</span><b>{selected.lag} units</b></div></div><div className="net-pay"><span>Net salary</span><strong>₹{selected.net.toLocaleString('en-IN')}</strong></div><button className="primary download-slip" onClick={()=>handlePrint(selected)}><Download/> Download PDF</button><small className="slip-security"><LockKeyhole/> Digitally issued by Vidyaatech HR Payroll</small></aside></section></div>
+
+  const computeSelectedMetrics = () => {
+    const p = selected;
+    const workingDays = p.workingDays || scheduledWorkingDays;
+    const paidLeave = p.paidLeave || 0;
+    const unpaidLeave = p.unpaidLeave || 0;
+    const dailyRate = workingDays > 0 ? Math.round((p.basic || 0) / workingDays) : 0;
+    const unpaidDeduction = dailyRate * unpaidLeave;
+    const grossEarning = p.basic || 0;
+    const netBaseEarning = grossEarning - unpaidDeduction;
+    return { workingDays, paidLeave, unpaidLeave, dailyRate, unpaidDeduction, grossEarning, netBaseEarning };
+  };
+
+  const m = computeSelectedMetrics();
+
+  return (
+    <div className="module-page">
+      <div className="employee-page-title">
+        <div>
+          <span>COMPENSATION</span>
+          <h1>Payslips</h1>
+          <p>Securely view and download your monthly salary statements.</p>
+        </div>
+        <div className="secure-doc">
+          <ShieldCheck/>
+          <div><b>Private documents</b><small>Visible only to you and authorized HR</small></div>
+        </div>
+      </div>
+
+      {payroll && (
+        <section className="card payroll-current">
+          <div className="history-head">
+            <div>
+              <h3>Current Payroll</h3>
+              <p>{payroll.periodStart} to {payroll.periodEnd}</p>
+            </div>
+          </div>
+          <div className="payroll-metrics">
+            <div className="metric">
+              <span><Target/></span>
+              <div><small>Target Achievement</small><b>{payroll.achievementPercent}%</b></div>
+            </div>
+            <div className="metric">
+              <span><IndianRupee/></span>
+              <div><small>Base Earning</small><b>₹{payroll.baseEarning.toLocaleString('en-IN')}</b></div>
+            </div>
+            <div className="metric">
+              <span><CalendarDays size={14}/></span>
+              <div><small>Scheduled Working Days</small><b>{payroll.workingDays || m.workingDays}</b></div>
+            </div>
+            <div className="metric">
+              <span><Palmtree size={14}/></span>
+              <div><small>Paid Leave Days</small><b>{payroll.paidLeave || m.paidLeave}</b></div>
+            </div>
+            <div className="metric">
+              <span><CircleAlert size={14}/></span>
+              <div><small>Unpaid Leave Days</small><b>{payroll.unpaidLeave || m.unpaidLeave}</b></div>
+            </div>
+            <div className="metric deduction">
+              <span><Minus size={14}/></span>
+              <div><small>Unpaid Leave Deduction</small><b>₹{m.unpaidDeduction.toLocaleString('en-IN')}</b></div>
+            </div>
+            <div className="metric net">
+              <span><BadgeIndianRupee size={14}/></span>
+              <div><small>Net Base Earning</small><b>₹{m.netBaseEarning.toLocaleString('en-IN')}</b></div>
+            </div>
+            <div className={`metric flag ${payroll.flagForReview ? 'flagged' : 'clear'}`} role="status" aria-label={payroll.flagForReview ? 'Payroll flagged for review' : 'Payroll clear'}>
+              <span>{payroll.flagForReview ? <CircleAlert size={16}/> : <CheckCircle2 size={16}/>}</span>
+              <div><small>Review Status</small><b>{payroll.flagForReview ? 'Flagged for Review' : 'Clear'}</b></div>
+            </div>
+            <div className="metric">
+              <span><Clock3/></span>
+              <div><small>Approved Quantity</small><b>{payroll.approvedQuantityTotal} units</b></div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {payrollLoading && <div className="production-message"><span>Loading your payroll...</span></div>}
+      {payrollError && <div className="production-message error"><CircleAlert/>{payrollError}</div>}
+
+      <div className="new-payslip-banner">
+        <span><Bell/></span>
+        <div><b>Your May 2026 payslip is ready</b><p>Uploaded by HR Payroll · 31 May 2026</p></div>
+        <button onClick={()=>setSelected(userPayslips[0])}>View payslip <ChevronRight/></button>
+      </div>
+
+      <section className="payslip-layout">
+        <div className="card payslip-history">
+          <div className="history-head">
+            <div><h3>Payslip history</h3><p>{userPayslips.length} salary slips issued</p></div>
+            <div className="payslip-search">
+              <label><Search/><input placeholder="Search month..." value={query} onChange={e=>setQuery(e.target.value)}/></label>
+              <select value={fy} onChange={e=>setFy(e.target.value)}><option>All</option><option>2026–27</option><option>2025–26</option></select>
+            </div>
+          </div>
+          <div className="payslip-items">{shown.map(p=><button className={selected.month===p.month?'selected':''} key={p.month} onClick={()=>setSelected(p)}><span className="pdf-icon"><FileText/></span><div><b>{p.month} payslip {p.new&&<em>NEW</em>}</b><small>Financial year {p.fy} · Credited {p.credit}</small></div><strong>₹{p.net.toLocaleString('en-IN')}</strong><ChevronRight/></button>)}</div></div>
+        <aside className="card payslip-preview"><div className="slip-heading"><div><span className="slip-logo"><TrendingUp/></span><div><b>Vidyaatech Operations</b><small>SALARY SLIP</small></div></div><em>{selected.month}</em></div><div className="employee-slip-info"><div><small>Employee name</small><b>{currentUser.name}</b></div><div><small>Employee ID</small><b>{currentUser.id}</b></div><div><small>Designation</small><b>{currentUser.role}</b></div><div><small>Department</small><b>{currentUser.department || 'Data Operations'}</b></div><div><small>Pay period</small><b>{selected.period}</b></div><div><small>Credit date</small><b>{selected.credit}</b></div></div><div className="salary-lines"><div><span>Scheduled working days</span><b>{m.workingDays}</b></div><div><span>Daily salary rate</span><b>₹{m.dailyRate.toLocaleString('en-IN')}</b></div><div><span>Paid leave days</span><b className="positive">{m.paidLeave}</b></div><div><span>Unpaid leave days</span><b className="negative">{m.unpaidLeave}</b></div><div><span>Basic salary</span><b>₹{selected.basic.toLocaleString('en-IN')}</b></div><div><span>Allowances</span><b className="positive">+ ₹{selected.allowances.toLocaleString('en-IN')}</b></div><div><span>Unpaid leave deduction</span><b className="negative deduction">− ₹{m.unpaidDeduction.toLocaleString('en-IN')}</b></div><div><span>Deductions</span><b className="negative">− ₹{selected.deductions.toLocaleString('en-IN')}</b></div></div><div className="performance-pay"><div><Target/><span>Target achievement</span><b>{selected.target}</b></div><div><Clock3/><span>Production lag</span><b>{selected.lag} units</b></div></div><div className="net-pay"><span>Net base earning</span><strong>₹{m.netBaseEarning.toLocaleString('en-IN')}</strong><small>{m.unpaidDeduction > 0 ? 'After unpaid leave deduction' : 'No unpaid leave deduction'}</small></div><button className="primary download-slip" onClick={()=>handleDownload(selected)}><Download/> Download PDF</button><small className="slip-security"><LockKeyhole/> Digitally issued by Vidyaatech HR Payroll</small></aside></section></div>
+  );
 }
 
-const qaSeed=()=>{const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return [{id:'QA-2108',date:today,employee:'Aarav Mehta',project:'Atlas Data Labelling',sub:'Product Attribute Annotation',production:432,target:450,status:'Pending'},{id:'QA-2107',date:today,employee:'Priya Nair',project:'Nimbus Validation',sub:'Quality Review – Batch B',production:476,target:450,status:'Pending'},{id:'QA-2106',date:today,employee:'Rohan Das',project:'Orion Catalog Audit',sub:'Catalog Completeness',production:382,target:450,status:'Pending'},{id:'QA-2105',date:today,employee:'Kavya Iyer',project:'Atlas Data Labelling',sub:'Product Attribute Annotation',production:458,target:450,status:'Approved',comments:'Output verified against the submitted batch.',reviewer:'Neha Kapoor',reviewedAt:today},{id:'QA-2104',date:today,employee:'Dev Malhotra',project:'Quartz Transcription',sub:'Audio Batch Q7',production:354,target:400,status:'Rejected',comments:'Batch contains 14 incomplete transcripts. Please correct and resubmit.',reviewer:'Neha Kapoor',reviewedAt:today},{id:'QA-2098',date:'2026-06-18',employee:'Sana Khan',project:'Nimbus Validation',sub:'Quality Review – Batch A',production:421,target:400,status:'Approved',comments:'Verified.',reviewer:'Neha Kapoor',reviewedAt:'2026-06-18'}]};
-function getQARecords(){try{const saved=JSON.parse(localStorage.getItem('vidyaatech-qa-records'));if(saved)return saved}catch{}const seed=qaSeed();localStorage.setItem('vidyaatech-qa-records',JSON.stringify(seed));return seed}
-function addEmployeeNotification(record,status,comments){const list=JSON.parse(localStorage.getItem('vidyaatech-notifications')||'[]');const notification={id:Date.now(),employee:record.employee,type:status.toLowerCase(),title:`Production ${status.toLowerCase()}`,message:status==='Approved'?`Your ${record.project} production for ${record.date} was approved and included in performance calculations.`:`Your ${record.project} production was rejected. QC note: ${comments}`,time:'Just now',read:false};localStorage.setItem('vidyaatech-notifications',JSON.stringify([notification,...list]))}
+const qaSeed=()=>{const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return [{id:'QA-2108',date:today,employee:'EMP-001',project:'Atlas Data Labelling',sub:'Product Attribute Annotation',production:432,target:450,status:'Pending'},{id:'QA-2107',date:today,employee:'EMP-002',project:'Nimbus Validation',sub:'Quality Review – Batch B',production:476,target:450,status:'Pending'},{id:'QA-2106',date:today,employee:'EMP-003',project:'Orion Catalog Audit',sub:'Catalog Completeness',production:382,target:450,status:'Pending'},{id:'QA-2105',date:today,employee:'EMP-004',project:'Atlas Data Labelling',sub:'Product Attribute Annotation',production:458,target:450,status:'Approved',comments:'Output verified against the submitted batch.',reviewer:'HR-001',reviewedAt:today},{id:'QA-2104',date:today,employee:'EMP-005',project:'Quartz Transcription',sub:'Audio Batch Q7',production:354,target:400,status:'Rejected',comments:'Batch contains 14 incomplete transcripts. Please correct and resubmit.',reviewer:'HR-001',reviewedAt:today},{id:'QA-2098',date:'2026-06-18',employee:'EMP-006',project:'Nimbus Validation',sub:'Quality Review – Batch A',production:421,target:400,status:'Approved',comments:'Verified.',reviewer:'HR-001',reviewedAt:'2026-06-18'}]};
+function getQARecords(){try{const saved=JSON.parse(localStorage.getItem('vidyaatech-qa-records'));if(saved)return saved}catch{}const seed=qaSeed();if(IS_DEV_MOCK_MODE){localStorage.setItem('vidyaatech-qa-records',JSON.stringify(seed))}return seed}
+function addEmployeeNotification(record,status,comments){const list=JSON.parse(localStorage.getItem('vidyaatech-notifications')||'[]');const notification={id:Date.now(),employee:record.employee,type:status.toLowerCase(),title:`Production ${status.toLowerCase()}`,message:status==='Approved'?`Your ${record.project} production for ${record.date} was approved and included in performance calculations.`:`Your ${record.project} production was rejected. QC note: ${comments}`,time:'Just now',read:false};if(IS_DEV_MOCK_MODE){localStorage.setItem('vidyaatech-notifications',JSON.stringify([notification,...list]))}}
 function QASummary({records}){const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;const reviewed=records.filter(r=>r.status!=='Pending'),approved=reviewed.filter(r=>r.status==='Approved'),rejected=reviewed.filter(r=>r.status==='Rejected');return <section className="qa-summary"><SummaryTile icon={Clock3} tone="orange" label="Pending entries" value={records.filter(r=>r.status==='Pending').length} note="Awaiting your review"/><SummaryTile icon={CheckCircle2} tone="green" label="Approved today" value={approved.filter(r=>r.reviewedAt===today).length} note="Payroll eligible"/><SummaryTile icon={X} tone="red" label="Rejected today" value={rejected.filter(r=>r.reviewedAt===today).length} note="Returned to employees"/><SummaryTile icon={TrendingUp} tone="purple" label="Approval rate" value={`${reviewed.length?Math.round(approved.length/reviewed.length*100):0}%`} note="Reviewed records"/><SummaryTile icon={CircleAlert} tone="blue" label="Rejection rate" value={`${reviewed.length?Math.round(rejected.length/reviewed.length*100):0}%`} note="Reviewed records"/></section>}
-function QAModule({ currentUser }){const [records,setRecords]=useState(getQARecords);const [query,setQuery]=useState('');const [filters,setFilters]=useState({date:'',employee:'All',project:'All',sub:'All',status:'Pending'});const [review,setReview]=useState(null);const [comments,setComments]=useState('');const [error,setError]=useState('');
-  const apply=(status)=>{if(status==='Rejected'&&!comments.trim()){setError('A rejection comment is required so the employee knows what to correct.');return}
-    const reviewerName = currentUser?.name || 'Neha Kapoor';
-    const updated=records.map(r=>r.id===review.id?{...r,status,comments:comments.trim()||'Production verified and approved.',reviewer:reviewerName,reviewedAt:new Date().toISOString().slice(0,10)}:r);
-    setRecords(updated);
-    localStorage.setItem('vidyaatech-qa-records',JSON.stringify(updated));
-    addEmployeeNotification(review,status,comments.trim());
-    
-    if (status === 'Approved') {
-      const unitCost = getSubprojectUnitCost(review.project, review.sub, review.date);
-      const revenue = review.production * unitCost;
-      logAdminAction('System', 'Revenue Calculated', '—', 
-        `Revenue of ₹${revenue.toFixed(2)} calculated for ${review.employee} on project "${review.project}" (Production: ${review.production} units @ ₹${unitCost}/unit)`);
+function QAModule({ currentUser }) {
+  const [records, setRecords] = useState([]);
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState({ date: '', employee: 'All', project: 'All', sub: 'All', status: 'Under Review' });
+  const [review, setReview] = useState(null);
+  const [comments, setComments] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true); setError('');
+    api.get('/api/v1/production/queue', { params: { status: filters.status, page: 1, limit: 50 } })
+      .then((res) => {
+        if (!active) return;
+        const rs = (res && res.data) || [];
+        setRecords(Array.isArray(rs) ? rs : (rs.items || rs.records || []));
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err.message || 'Failed to load QC queue.');
+        setLoading(false);
+      });
+    return () => { active = false; };
+  }, [filters.status]);
+
+  const apply = async (status) => {
+    if (status === 'Rejected' && !comments.trim()) { setError('A rejection comment is required so the employee knows what to correct.'); return; }
+    if (!review) return;
+    try {
+      setLoading(true); setError('');
+      if (status === 'Approved') {
+        await api.post(`/api/v1/production/${review.id}/approve`, { approvedQuantity: String(review.productionQuantity || review.production || 0) });
+      } else if (status === 'Rejected') {
+        await api.post(`/api/v1/production/${review.id}/reject`, { reason: comments.trim() });
+      } else if (status === 'Partially Approved') {
+        await api.post(`/api/v1/production/${review.id}/partial-approve`, { approvedQuantity: String(review.approvedQuantity || review.productionQuantity || review.production || 0), reason: comments.trim() });
+      }
+      setReview(null); setComments(''); setError('');
+      api.get('/api/v1/production/queue', { params: { status: filters.status, page: 1, limit: 50 } })
+        .then((res) => {
+          if (!active) return;
+          const rs = (res && res.data) || [];
+          setRecords(Array.isArray(rs) ? rs : (rs.items || rs.records || []));
+          setLoading(false);
+        });
+    } catch (err) {
+      setError(err.message || `Failed to ${status.toLowerCase()} production record.`);
+      setLoading(false);
     }
-    
-    setReview(null);setComments('');setError('')};
-  const vals=k=>['All',...new Set(records.map(r=>r[k]))];const shown=records.filter(r=>(!filters.date||r.date===filters.date)&&(filters.employee==='All'||r.employee===filters.employee)&&(filters.project==='All'||r.project===filters.project)&&(filters.sub==='All'||r.sub===filters.sub)&&(filters.status==='All'||r.status===filters.status)&&(`${r.employee} ${r.project} ${r.sub}`.toLowerCase().includes(query.toLowerCase())));
-  return <div className="module-page qa-page"><div className="employee-page-title"><div><span>QUALITY ASSURANCE</span><h1>Production review</h1><p>Validate employee output before it reaches performance and payroll.</p></div><div className="qc-identity"><ShieldCheck/><div><b>QC review mode</b><small>Actions are logged to your account</small></div></div></div><QASummary records={records}/><section className="card qa-table-card"><div className="qa-toolbar"><label className="qa-search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search employee or project..."/></label><div className="qa-filters"><label><CalendarDays/><input type="date" value={filters.date} onChange={e=>setFilters({...filters,date:e.target.value})}/></label>{[['employee','Employee'],['project','Project'],['sub','Sub-project'],['status','Status']].map(([key,label])=><select key={key} value={filters[key]} onChange={e=>setFilters({...filters,[key]:e.target.value})}><option value="All">{label}: All</option>{vals(key).slice(1).map(x=><option key={x}>{x}</option>)}</select>)}<button onClick={()=>setFilters({date:'',employee:'All',project:'All',sub:'All',status:'All'})}>Clear</button></div></div><div className="qa-result-count"><b>{shown.length} production entries</b><span>{filters.status==='Pending'?'Waiting for quality review':'Matching your filters'}</span></div><div className="table-scroll"><table className="qa-table"><thead><tr><th>Date</th><th>Employee name</th><th>Project</th><th>Sub-project</th><th>Production</th><th>Daily target</th><th>Status</th><th>Action</th></tr></thead><tbody>{shown.map(r=><tr key={r.id}><td><b>{new Date(r.date+'T12:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</b><small>{r.id}</small></td><td><div className="qa-person"><span>{r.employee.split(' ').map(x=>x[0]).join('')}</span><b>{r.employee}</b></div></td><td><b>{r.project}</b></td><td>{r.sub}</td><td className="number-cell"><b>{r.production}</b></td><td className="number-cell">{r.target}</td><td><span className={`ticket-status ${r.status.toLowerCase()}`}>{r.status}</span></td><td>{r.status==='Pending'?<button className="review-btn" onClick={()=>{setReview(r);setComments('')}}>Review <ChevronRight/></button>:<button className="view-review" onClick={()=>{setReview(r);setComments(r.comments)}}><EyeIcon/> View</button>}</td></tr>)}{!shown.length&&<tr><td colSpan="8"><div className="no-records"><ShieldCheck/><b>No production entries found</b><span>Adjust your filters to see other records.</span></div></td></tr>}</tbody></table></div></section>
+  };
+
+  const [history, setHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [viewMode, setViewMode] = useState('queue');
+
+  useEffect(() => {
+    let active = true;
+    setHistoryLoading(true);
+    api.get('/api/v1/production/history', { params: { page: 1, limit: 100 } })
+      .then((res) => {
+        if (!active) return;
+        const rs = (res && res.data) || [];
+        setHistory(Array.isArray(rs) ? rs : (rs.items || rs.records || []));
+        setHistoryLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setHistoryLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  const vals = (k) => ['All', ...new Set(records.map(r => r[k]))];
+  const shown = records.filter(r => (!filters.date || r.productionDate === filters.date) && (filters.employee === 'All' || r.employee === filters.employee) && (filters.project === 'All' || r.project === filters.project) && (filters.sub === 'All' || r.sub === filters.sub) && (filters.status === 'All' || r.status === filters.status) && (`${r.employee} ${r.project} ${r.sub}`.toLowerCase().includes(query.toLowerCase())));
+  return <div className="module-page qa-page"><div className="employee-page-title"><div><span>QUALITY ASSURANCE</span><h1>Production review</h1><p>Validate employee output before it reaches performance and payroll.</p></div><div className="qc-identity"><ShieldCheck/><div><b>QC review mode</b><small>Actions are logged to your account</small></div></div></div>
+    <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
+      <button className={viewMode === 'queue' ? 'primary' : 'outline'} onClick={() => setViewMode('queue')}>Review Queue</button>
+      <button className={viewMode === 'history' ? 'primary' : 'outline'} onClick={() => setViewMode('history')}>Production History</button>
+    </div>
+    {viewMode === 'queue' ? (
+    <QASummary records={records}/>
+    <section className="card qa-table-card"><div className="qa-toolbar"><label className="qa-search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search employee or project..."/></label><div className="qa-filters"><label><CalendarDays/><input type="date" value={filters.date} onChange={e=>setFilters({...filters,date:e.target.value})}/></label>{[['employee','Employee'],['project','Project'],['sub','Sub-project'],['status','Status']].map(([key,label])=><select key={key} value={filters[key]} onChange={e=>setFilters({...filters,[key]:e.target.value})}><option value="All">{label}: All</option>{vals(key).slice(1).map(x=><option key={x}>{x}</option>)}</select>)}<button onClick={()=>setFilters({date:'',employee:'All',project:'All',sub:'All',status:'All'})}>Clear</button></div></div><div className="qa-result-count"><b>{shown.length} production entries</b><span>{filters.status==='Pending'?'Waiting for quality review':'Matching your filters'}</span></div><div className="table-scroll"><table className="qa-table"><thead><tr><th scope="col">Date</th><th scope="col">Employee name</th><th scope="col">Project</th><th scope="col">Sub-project</th><th scope="col">Production</th><th scope="col">Daily target</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>{shown.map(r=><tr key={r.id}><td><b>{new Date(r.date+'T12:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</b><small>{r.id}</small></td><td><div className="qa-person"><span>{r.employee.split(' ').map(x=>x[0]).join('')}</span><b>{r.employee}</b></div></td><td><b>{r.project}</b></td><td>{r.sub}</td><td className="number-cell"><b>{r.production}</b></td><td className="number-cell">{r.target}</td><td><span className={`ticket-status ${r.status.toLowerCase()}`}>{r.status}</span></td><td>{r.status==='Pending'?<button className="review-btn" onClick={()=>{setReview(r);setComments('')}}>Review <ChevronRight/></button>:<button className="view-review" onClick={()=>{setReview(r);setComments(r.comments)}}><EyeIcon/> View</button>}</td></tr>)}{!shown.length&&<tr><td colSpan="8"><div className="no-records"><ShieldCheck/><b>No production entries found</b><span>Adjust your filters to see other records.</span></div></td></tr>}</tbody></table></div></section>
   {review&&<div className="modal-backdrop"><div className="qa-review-modal"><div className="modal-title"><div><span><ShieldCheck/></span><div><h2>Review production</h2><p>{review.id} · {review.employee}</p></div></div><button onClick={()=>setReview(null)}><X/></button></div><div className="qa-review-body"><div className="review-record"><div><small>Project</small><b>{review.project}</b></div><div><small>Sub-project</small><b>{review.sub}</b></div><div><small>Production</small><b>{review.production}</b></div><div><small>Daily target</small><b>{review.target}</b></div><div><small>Achievement</small><b>{Math.round(review.production/review.target*100)}%</b></div><div><small>Submitted date</small><b>{review.date}</b></div></div><label className="field"><span>Review comments {review.status==='Pending'&&<small>Required for rejection</small>}</span><textarea value={comments} onChange={e=>setComments(e.target.value)} readOnly={review.status!=='Pending'} placeholder="Add a helpful note for the employee..."/></label>{error&&<div className="production-message error"><CircleAlert/>{error}</div>}<div className="workflow-note"><Bell/><span>The employee will receive an immediate notification containing your decision and comments.</span></div></div>{review.status==='Pending'?<div className="qa-modal-actions"><button className="reject-action" onClick={()=>apply('Rejected')}><X/> Reject & return</button><button className="approve-action" onClick={()=>apply('Approved')}><CheckCircle2/> Approve production</button></div>:<div className="reviewed-footer"><ShieldCheck/> Reviewed by {review.reviewer} · {review.reviewedAt}</div>}</div></div>}</div>}
 
-function NotificationPanel({open,onClose,employee}){const [items,setItems]=useState(()=>{const stored=JSON.parse(localStorage.getItem('vidyaatech-notifications')||'[]').filter(n=>n.employee===employee);return stored.length?stored:[{id:1,type:'approved',title:'Production approved',message:'Your Atlas production for 18 June was approved.',time:'Yesterday',read:false},{id:2,type:'info',title:'New payslip available',message:'Your May 2026 salary slip is ready to download.',time:'31 May',read:true}]});if(!open)return null;const markAll=()=>{setItems(items.map(x=>({...x,read:true})));const all=JSON.parse(localStorage.getItem('vidyaatech-notifications')||'[]');localStorage.setItem('vidyaatech-notifications',JSON.stringify(all.map(x=>x.employee===employee?{...x,read:true}:x)))};return <><div className="notification-scrim" onClick={onClose}/><aside className="notification-panel"><div className="notification-title"><div><h3>Notifications</h3><p>{items.filter(x=>!x.read).length} unread updates</p></div><button onClick={onClose}><X/></button></div><button className="mark-read" onClick={markAll}>Mark all as read</button><div className="notification-list">{items.map(n=><article className={n.read?'':'unread'} key={n.id}><span className={n.type}>{n.type==='approved'?<CheckCircle2/>:n.type==='rejected'?<X/>:<Bell/>}</span><div><b>{n.title}</b><p>{n.message}</p><small>{n.time}</small></div></article>)}{!items.length&&<div className="no-records"><Bell/><b>You’re all caught up</b><span>New updates will appear here.</span></div>}</div></aside></>}
+function NotificationPanel({open,onClose,employee}){const [items,setItems]=useState(()=>{const stored=JSON.parse(localStorage.getItem('vidyaatech-notifications')||'[]').filter(n=>n.employee===employee);return stored.length?stored:[{id:1,type:'approved',title:'Production approved',message:'Your Atlas production for 18 June was approved.',time:'Yesterday',read:false},{id:2,type:'info',title:'New payslip available',message:'Your May 2026 salary slip is ready to download.',time:'31 May',read:true}]});if(!open)return null;const markAll=()=>{setItems(items.map(x=>({...x,read:true})));const all=JSON.parse(localStorage.getItem('vidyaatech-notifications')||'[]');if(IS_DEV_MOCK_MODE){localStorage.setItem('vidyaatech-notifications',JSON.stringify(all.map(x=>x.employee===employee?{...x,read:true}:x)))};return <><div className="notification-scrim" onClick={onClose}/><aside className="notification-panel"><div className="notification-title"><div><h3>Notifications</h3><p>{items.filter(x=>!x.read).length} unread updates</p></div><button onClick={onClose}><X/></button></div><button className="mark-read" onClick={markAll}>Mark all as read</button><div className="notification-list">{items.map(n=><article className={n.read?'':'unread'} key={n.id}><span className={n.type}>{n.type==='approved'?<CheckCircle2/>:n.type==='rejected'?<X/>:<Bell/>}</span><div><b>{n.title}</b><p>{n.message}</p><small>{n.time}</small></div></article>)}{!items.length&&<div className="no-records"><Bell/><b>You’re all caught up</b><span>New updates will appear here.</span></div>}</div></aside></>}
 
 
 function DynamicEmployeeCalendar({ currentUser }) {
@@ -2207,7 +2826,6 @@ function OnboardingSelfRegistration() {
         role: form.role,
         project: 'None',
         department: 'Data Operations',
-        baseSalary: form.role === 'Team Lead' ? 45000 : form.role === 'Quality Analyst' ? 30000 : 24000,
         joinedDate: new Date().toISOString().slice(0, 10),
         dob: form.dob,
         phone: form.phone,
@@ -2238,12 +2856,11 @@ function OnboardingSelfRegistration() {
       if (files['Other supporting documents']) newEmp.documents['Other supporting documents'] = 'Submitted';
 
       const emps = getEmployees();
-      saveEmployees([...emps, newEmp]);
 
       const updatedLinks = links.map(l => l.token === token ? { ...l, status: 'Used', usedBy: form.email.toLowerCase() } : l);
       saveOnboardingLinks(updatedLinks);
 
-      addNotification('Anjali Roy', 'info', 'New Employee Registered', `${form.name} self-registered using onboarding link.`);
+      addNotification('HR-USER', 'info', 'New Employee Registered', `${form.name} self-registered using onboarding link.`);
 
       setSuccess(true);
     }
@@ -2383,7 +3000,7 @@ function HRDashboardModule() {
         <Metric icon={ShieldCheck} label="Pending Review" value={pending} sub="New registrations" tone="orange" />
         <Metric icon={Palmtree} label="On Leave Today" value={leavesToday} sub="Approved leaves" tone="green" />
         <Metric icon={MessageSquareWarning} label="Open Grievances" value={openGrievances} sub="Awaiting HR reply" tone="red" />
-        <Metric icon={IndianRupee} label="Total Base Payroll" value={`₹${(emps.reduce((acc, e) => e.status === 'Verified' ? acc + e.baseSalary : acc, 0) / 100000).toFixed(1)}L`} sub="Active employees base" tone="blue" />
+        <Metric icon={IndianRupee} label="Total Base Payroll" value="₹—L" sub="Active employees base" tone="blue" />
       </section>
 
       <section className="grid-main" style={{ gridTemplateColumns: '1.2fr 0.8fr', gap: '16px' }}>
@@ -2398,10 +3015,10 @@ function HRDashboardModule() {
             <table>
               <thead>
                 <tr>
-                  <th>Employee</th>
-                  <th>Preferred Role</th>
-                  <th>Submitted Date</th>
-                  <th>Status</th>
+                  <th scope="col">Employee</th>
+                  <th scope="col">Preferred Role</th>
+                  <th scope="col">Submitted Date</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -2484,7 +3101,7 @@ function HROnboardingModule() {
     const updated = [newLink, ...links];
     setLinks(updated);
     saveOnboardingLinks(updated);
-    addNotification('Anjali Roy', 'info', 'Registration Link Generated', `Link for ${role} created.`);
+    addNotification('HR-USER', 'info', 'Registration Link Generated', `Link for ${role} created.`);
   };
 
   const copyToClipboard = (token) => {
@@ -2642,9 +3259,8 @@ function HRVerificationModule() {
     });
 
     setEmployeesList(updatedEmployees);
-    saveEmployees(updatedEmployees);
 
-    addNotification(selectedEmp.name, approved ? 'approved' : 'rejected', 
+    addNotification(selectedEmp.name, approved ? 'approved' : 'rejected',
       approved ? 'Profile Verified!' : 'Profile Action Required',
       approved ? 'HR has verified and approved your onboarding documents. You are active.' 
                : `Documents rejected by HR. Reason: ${remarks}`
@@ -2784,11 +3400,34 @@ function HRVerificationModule() {
 }
 
 function HRLeavesModule() {
-  const [leavesList, setLeavesList] = useState(getLeaves);
+  const [leavesList, setLeavesList] = useState([]);
   const [selectedLeave, setSelectedLeave] = useState(null);
   const [remarks, setRemarks] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
+  let active = true;
+
+  useEffect(() => {
+    loadPending();
+    return () => { active = false; };
+  }, []);
+
+  const loadPending = async () => {
+    setLoading(true); setError('');
+    try {
+      const res = await api.get('/api/v1/leave/pending');
+      if (!active) return;
+      const items = (res && res.data && res.data.items) || [];
+      setLeavesList(Array.isArray(items) ? items : (items.items || items.records || []));
+    } catch (err) {
+      if (!active) return;
+      setError(err.message || 'Failed to load pending leave requests.');
+      setLeavesList(getLeaves());
+    } finally {
+      if (active) setLoading(false);
+    }
+  };
   const handleLeaveAction = (status) => {
     if (status === 'Rejected' && !remarks.trim()) {
       setError('Remarks are required for rejection.');
@@ -2802,26 +3441,26 @@ function HRLeavesModule() {
       return l;
     });
     setLeavesList(updatedLeaves);
-    saveLeaves(updatedLeaves);
-
-    if (status === 'Approved') {
-      const start = new Date(selectedLeave.startDate);
-      const end = new Date(selectedLeave.endDate);
-      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-        const dStr = d.toISOString().slice(0, 10);
-        localStorage.setItem(`vidyaatech-attendance-${selectedLeave.employeeEmail}-${dStr}`, 'On Approved Leave');
-      }
+    await api.patch('/api/v1/leave/' + selectedLeave.id + '/review', {
+      status: status === 'Approved' ? 'Approved' : 'Rejected',
+      remarks: remarks.trim()
+    });
+    setLoading(true); setError('');
+    try {
+      setLeavesList(prev => prev.map(l => l.id === selectedLeave.id ? { ...l, status: status === 'Approved' ? 'Approved' : 'Rejected', remarks: remarks.trim() } : l));
+      addNotification(selectedLeave.employeeName, status.toLowerCase(),
+        'Leave request ' + status.toLowerCase(),
+        'Your leave from ' + selectedLeave.startDate + ' to ' + selectedLeave.endDate + ' has been ' + status.toLowerCase() + ' by HR. Remarks: ' + remarks);
+      setSelectedLeave(null);
+      setRemarks('');
+      setError('');
+      await loadPending();
+    } catch (err) {
+      setError(err.message || 'Failed to review leave request.');
+    } finally {
+      setLoading(false);
     }
 
-    addNotification(selectedLeave.employeeName, status.toLowerCase(), 
-      `Leave request ${status.toLowerCase()}`, 
-      `Your leave from ${selectedLeave.startDate} to ${selectedLeave.endDate} has been ${status.toLowerCase()} by HR. Remarks: ${remarks}`
-    );
-
-    setSelectedLeave(null);
-    setRemarks('');
-    setError('');
-  };
 
   return (
     <div className="module-page">
@@ -2839,13 +3478,13 @@ function HRLeavesModule() {
           <table>
             <thead>
               <tr>
-                <th>Employee Name</th>
-                <th>Leave Type</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-                <th>Reason</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th scope="col">Employee Name</th>
+                <th scope="col">Leave Type</th>
+                <th scope="col">Start Date</th>
+                <th scope="col">End Date</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -2976,7 +3615,9 @@ function HRGrievancesModule() {
     });
 
     setGrievancesList(updated);
-    localStorage.setItem('vidyaatech-grievances', JSON.stringify(updated));
+    if (IS_DEV_MOCK_MODE) {
+      localStorage.setItem('vidyaatech-grievances', JSON.stringify(updated));
+    }
 
     addNotification(selectedGrievance.employee, 'info', `Grievance update: ${selectedGrievance.id}`,
       `Your grievance "${selectedGrievance.subject}" was updated to ${statusVal} by HR.`
@@ -3011,13 +3652,13 @@ function HRGrievancesModule() {
           <table>
             <thead>
               <tr>
-                <th>Ticket ID</th>
-                <th>Employee</th>
-                <th>Category</th>
-                <th>Subject</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th scope="col">Ticket ID</th>
+                <th scope="col">Employee</th>
+                <th scope="col">Category</th>
+                <th scope="col">Subject</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -3136,65 +3777,69 @@ function HRPayrollModule() {
   const [employeesList, setEmployeesList] = useState(getEmployees);
   const [month, setMonth] = useState('2026-06');
   const [toast, setToast] = useState('');
+  const [payrollData, setPayrollData] = useState([]);
+  const [payrollLoading, setPayrollLoading] = useState(false);
+  const [payrollError, setPayrollError] = useState('');
 
-  const payrollData = useMemo(() => {
-    const list = employeesList.filter(e => e.status === 'Verified');
-    
-    return list.map(emp => {
-      const base = emp.baseSalary || 24000;
-      let allowances = Math.round(base * 0.15);
-      if (emp.score > 100) {
-        allowances += Math.round(base * 0.05);
-      }
-      const tax = Math.round(base * 0.05);
-      const lagDeduction = (emp.lag || 0) * 50;
-      const deductions = tax + lagDeduction;
-      const net = base + allowances - deductions;
+  useEffect(() => {
+    let active = true;
+    const [from, to] = month.split('-').map(Number);
+    const fromDate = `${from}-${String(to).padStart(2, '0')}-01`;
+    const lastDay = new Date(from, to, 0).getDate();
+    const toDate = `${from}-${String(to).padStart(2, '0')}-${lastDay}`;
 
-      return {
-        ...emp,
-        basic: base,
-        allowances,
-        deductions,
-        net,
-        period: `01–30 Jun 2026`,
-        month: `June 2026`,
-        credit: `30 Jun 2026`,
-        target: `${emp.score || 95}%`
-      };
-    });
-  }, [employeesList]);
+    const verified = employeesList.filter(e => e.status === 'Verified');
+    setPayrollLoading(true);
+
+    Promise.all(verified.map(emp =>
+      api.get('/api/v1/production/payroll', {
+        params: { employeeRecordId: emp.id, from: fromDate, to: toDate }
+      }).then(res => ({ ...res, employee: emp }))
+        .catch(err => ({ error: err.message || 'Failed to load payroll', employee: emp }))
+    ))
+      .then(results => {
+        if (!active) return;
+        setPayrollData(results);
+        setPayrollLoading(false);
+      })
+      .catch(err => {
+        if (!active) return;
+        setPayrollError(err.message || 'Unable to load payroll data.');
+        setPayrollLoading(false);
+      });
+    return () => { active = false; };
+  }, [month, employeesList]);
 
   const handleSendPayslip = (p) => {
-    addNotification(p.name, 'info', 'Payslip Issued', `Your payslip for ${p.month} has been published by HR Payroll.`);
-    setToast(`Payslip for ${p.name} issued and dispatched successfully!`);
+    addNotification(p.employee.name, 'info', 'Payslip Issued', `Your payslip for ${p.periodStart || 'this month'} has been published by HR Payroll.`);
+    setToast(`Payslip for ${p.employee.name} issued and dispatched successfully!`);
     setTimeout(() => setToast(''), 3000);
   };
 
   const handleDownloadPdf = (p) => {
     const details = {
-      employeeName: p.name,
-      employeeId: p.id,
-      role: p.role,
-      department: p.department || 'Data Operations',
-      basic: p.basic,
-      allowances: p.allowances,
-      deductions: p.deductions,
-      net: p.net,
-      period: p.period,
-      credit: p.credit,
-      target: p.target,
-      lag: p.lag || 0,
-      month: p.month
+      employeeName: p.employee.name,
+      employeeId: p.employeeRecordId || p.employee.id,
+      role: p.employee.role,
+      department: p.employee.department || 'Data Operations',
+      basic: p.baseEarning || 0,
+      allowances: Math.round((p.baseEarning || 0) * 0.15),
+      deductions: p.lagDeduction || 0,
+      net: p.baseEarning || 0,
+      period: `${p.periodStart} to ${p.periodEnd}`,
+      credit: p.periodEnd,
+      target: `${p.achievementPercent || 0}%`,
+      lag: p.approvedQuantityTotal || 0,
+      month: p.periodStart
     };
     makePayslipPdf(details);
   };
 
   const exportCSV = () => {
     let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "Employee ID,Name,Role,Base Salary,Allowances,Deductions,Net Salary\n";
+    csvContent += "Employee ID,Name,Role,Employee Record ID,Base Earning,Approved Quantity,Achievement %,Flagged for Review,Period\n";
     payrollData.forEach(p => {
-      csvContent += `${p.id},${p.name},${p.role},${p.basic},${p.allowances},${p.deductions},${p.net}\n`;
+      csvContent += `${p.employee.id},${p.employee.name},${p.employee.role},${p.employeeRecordId || p.employee.id},${p.baseEarning || 0},${p.approvedQuantityTotal || 0},${p.achievementPercent || 0}%,${p.flagForReview ? 'Yes' : 'No'},${p.periodStart || ''} to ${p.periodEnd || ''}\n`;
     });
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
@@ -3220,6 +3865,13 @@ function HRPayrollModule() {
         </div>
       </div>
 
+      {payrollLoading && (
+        <div className="production-message"><span>Loading payroll data for all employees...</span></div>
+      )}
+      {payrollError && (
+        <div className="production-message error"><CircleAlert/>{payrollError}</div>
+      )}
+
       <div className="card" style={{ padding: '20px' }}>
         <div className="history-head">
           <h3>Payroll Run Summary</h3>
@@ -3235,43 +3887,61 @@ function HRPayrollModule() {
           <table className="production-table">
             <thead>
               <tr>
-                <th>Employee Name</th>
-                <th>Role</th>
-                <th className="number-cell">Base Salary</th>
-                <th className="number-cell">Allowances</th>
-                <th className="number-cell">Deductions</th>
-                <th className="number-cell">Net Pay</th>
-                <th>Calculated Output</th>
-                <th>Actions</th>
+                <th scope="col">Employee Name</th>
+                <th scope="col">Role</th>
+                <th scope="col" className="number-cell">Working Days</th>
+                <th scope="col" className="number-cell">Paid Leave</th>
+                <th scope="col" className="number-cell">Unpaid Leave</th>
+                <th scope="col" className="number-cell">Base Earning</th>
+                <th scope="col" className="number-cell">Unpaid Deduction</th>
+                <th scope="col" className="number-cell">Achievement %</th>
+                <th scope="col">Flagged for Review</th>
+                <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {payrollData.map(p => (
-                <tr key={p.id}>
-                  <td>
-                    <div className="person">
-                      <span style={{ background: p.tint }}>{p.avatar}</span>
-                      <b>{p.name}</b>
-                    </div>
-                  </td>
-                  <td>{p.role}</td>
-                  <td className="number-cell">₹{p.basic.toLocaleString('en-IN')}</td>
-                  <td className="number-cell" style={{ color: '#16855f' }}>+ ₹{p.allowances.toLocaleString('en-IN')}</td>
-                  <td className="number-cell" style={{ color: '#d05766' }}>- ₹{p.deductions.toLocaleString('en-IN')}</td>
-                  <td className="number-cell"><b>₹{p.net.toLocaleString('en-IN')}</b></td>
-                  <td>{p.lag ? <span className="lag">{p.lag} lag units</span> : <span className="cleared">100% Ok</span>}</td>
-                  <td>
-                    <div style={{ display: 'flex', gap: '6px' }}>
-                      <button className="outline" style={{ padding: '5px 8px', fontSize: '9px' }} onClick={() => handleDownloadPdf(p)}>
-                        <Download size={12} /> PDF
-                      </button>
-                      <button className="primary" style={{ padding: '5px 8px', fontSize: '9px' }} onClick={() => handleSendPayslip(p)}>
-                        Publish
-                      </button>
-                    </div>
+              {payrollData.length === 0 && !payrollLoading ? (
+                <tr>
+                  <td colSpan="10" style={{ textAlign: 'center', padding: '20px', color: '#aaa' }}>
+                    No payroll records found for this period.
                   </td>
                 </tr>
-              ))}
+              ) : payrollData.map(p => {
+                const emp = p.employee;
+                return (
+                  <tr key={emp.id}>
+                    <td>
+                      <div className="person">
+                        <span style={{ background: emp.tint }}>{emp.avatar}</span>
+                        <b>{emp.name}</b>
+                      </div>
+                    </td>
+                    <td>{emp.role}</td>
+                    <td className="number-cell">{p.workingDays || '—'}</td>
+                    <td className="number-cell">{p.paidLeave || '—'}</td>
+                    <td className="number-cell">{p.unpaidLeave || '—'}</td>
+                    <td className="number-cell">₹{(p.baseEarning || 0).toLocaleString('en-IN')}</td>
+                    <td className="number-cell">₹{(p.unpaidDeduction || 0).toLocaleString('en-IN')}</td>
+                    <td className="number-cell"><b>{p.achievementPercent || 0}%</b></td>
+                    <td>
+                      <span className={`flag-chip ${p.flagForReview ? 'flagged' : 'clear'}`} role="status" aria-label={p.flagForReview ? 'Flagged for HR review' : 'Clear for payroll'}>
+                        {p.flagForReview ? <CircleAlert size={13}/> : <CheckCircle2 size={13}/>}
+                        {p.flagForReview ? 'Flagged' : 'Clear'}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <button className="outline" style={{ padding: '5px 8px', fontSize: '9px' }} onClick={() => handleDownloadPdf(p)}>
+                          <Download size={12} /> PDF
+                        </button>
+                        <button className="primary" style={{ padding: '5px 8px', fontSize: '9px' }} onClick={() => handleSendPayslip(p)}>
+                          Publish
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -3285,7 +3955,7 @@ function HRDirectoryModule() {
   const [employeesList, setEmployeesList] = useState(getEmployees);
   const [editingEmp, setEditingEmp] = useState(null);
   const [editForm, setEditForm] = useState({
-    role: '', project: '', baseSalary: 0, department: '', phone: '', status: ''
+    role: '', project: '', department: '', phone: '', status: ''
   });
 
   const handleEditOpen = (emp) => {
@@ -3293,7 +3963,6 @@ function HRDirectoryModule() {
     setEditForm({
       role: emp.role,
       project: emp.project,
-      baseSalary: emp.baseSalary || 24000,
       department: emp.department || 'Data Operations',
       phone: emp.phone || '',
       status: emp.status || 'Verified'
@@ -3308,7 +3977,6 @@ function HRDirectoryModule() {
           ...emp,
           role: editForm.role,
           project: editForm.project,
-          baseSalary: Number(editForm.baseSalary),
           department: editForm.department,
           phone: editForm.phone,
           status: editForm.status
@@ -3318,7 +3986,6 @@ function HRDirectoryModule() {
     });
 
     setEmployeesList(updated);
-    saveEmployees(updated);
 
     if (editingEmp.role !== editForm.role) {
       addNotification(editingEmp.name, 'info', 'Role Transfer Executed', `Your role has been updated to ${editForm.role} by HR.`);
@@ -3336,7 +4003,6 @@ function HRDirectoryModule() {
       return e;
     });
     setEmployeesList(updated);
-    saveEmployees(updated);
     addNotification(emp.name, 'info', newStatus === 'Terminated' ? 'Account Deactivated' : 'Account Re-activated',
       `Your account status has been changed to ${newStatus} by HR.`
     );
@@ -3384,7 +4050,7 @@ function HRDirectoryModule() {
                     <span className="project-pill" style={{ marginTop: '3px', display: 'inline-block' }}>{emp.project}</span>
                   </td>
                   <td>{emp.joinedDate}</td>
-                  <td>₹{(emp.baseSalary || 24000).toLocaleString('en-IN')}</td>
+                  <td>₹—</td>
                   <td>
                     <span className={`status-pill ${emp.status.toLowerCase().replace(' ', '-')}`} style={{
                       background: emp.status === 'Verified' ? '#e2f7ef' : emp.status === 'Terminated' ? '#ffe8ec' : '#fff0dc',
@@ -3448,11 +4114,6 @@ function HRDirectoryModule() {
                     ))}
                   </select>
                 </label>
-                
-                <label className="field">
-                  <span>Base Salary (Monthly)</span>
-                  <input type="number" value={editForm.baseSalary} onChange={e => setEditForm({ ...editForm, baseSalary: Number(e.target.value) })} />
-                </label>
 
                 <label className="field">
                   <span>Department</span>
@@ -3491,19 +4152,44 @@ function HRDirectoryModule() {
 }
 
 function HRReportsModule() {
-  const emps = getEmployees();
-  const leaves = getLeaves();
-  const grievances = JSON.parse(localStorage.getItem('vidyaatech-grievances') || '[]');
+  const [emps, setEmps] = useState([]);
+  const [leaves, setLeaves] = useState([]);
+  const [grievances, setGrievances] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const [activeTab, setActiveTab] = useState('master');
 
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    Promise.all([
+      api.get('/api/v1/reports/payroll').catch(() => ({ data: { items: [] } })),
+      api.get('/api/v1/reports/leave').catch(() => ({ data: { items: [] } })),
+    ])
+      .then(([payrollRes, leaveRes]) => {
+        if (!active) return;
+        setEmps((payrollRes && payrollRes.data && payrollRes.data.items) || []);
+        setLeaves((leaveRes && leaveRes.data && leaveRes.data.items) || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setEmps([]);
+        setLeaves([]);
+        setError(err.message || 'Failed to load HR reports.');
+        setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
   const exportCSV = (type) => {
     let csvContent = "data:text/csv;charset=utf-8,";
-    
+
     if (type === 'master') {
-      csvContent += "Employee ID,Name,Role,Email,Department,Base Salary,Status,Joined Date\n";
+      csvContent += "Employee ID,Name,Role,Email,Department,Status,Joined Date\n";
       emps.forEach(e => {
-        csvContent += `${e.id},${e.name},${e.role},${e.email},${e.department},${e.baseSalary || 24000},${e.status},${e.joinedDate}\n`;
+        csvContent += `${e.id || e.employeeRecordId},${e.name || e.employeeName},${e.role || e.designation},${e.email},${e.department},${e.status},${e.joinedDate || e.createdAt}\n`;
       });
     } else if (type === 'leaves') {
       csvContent += "Leave ID,Employee Name,Leave Type,Start Date,End Date,Reason,Status\n";
@@ -3585,7 +4271,7 @@ function HRReportsModule() {
                     <td>{e.role}</td>
                     <td>{e.email}</td>
                     <td>{e.department}</td>
-                    <td>₹{(e.baseSalary || 24000).toLocaleString('en-IN')}</td>
+                    <td>₹—</td>
                     <td>{e.status}</td>
                   </tr>
                 ))}
@@ -4400,10 +5086,31 @@ function PMAssignmentsModule({ currentUser }) {
 }
 
 function PMReportsModule({ currentUser }) {
-  const emps = getEmployees().filter(e => e.department === currentUser.department);
-  const projectsList = getProjects().filter(p => p.department === currentUser.department);
+  const [emps, setEmps] = useState([]);
+  const [projectsList, setProjectsList] = useState([]);
 
   const [activeTab, setActiveTab] = useState('productivity');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    Promise.all([
+      api.get('/api/v1/reports/projects', { params: { department: currentUser.department } }).catch(() => ({ data: { items: [] } })),
+    ])
+      .then(([projectsRes]) => {
+        if (!active) return;
+        setProjectsList((projectsRes && projectsRes.data && projectsRes.data.items) || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err.message || 'Failed to load PM reports.');
+        setLoading(false);
+      });
+    return () => { active = false; };
+  }, [currentUser.department]);
 
   const exportCSV = (type) => {
     let csvContent = "data:text/csv;charset=utf-8,";
@@ -4623,13 +5330,12 @@ function EmployeeDashboard({onLogout,role='employee', email}){
   const employeesList = getEmployees();
   const currentUser = useMemo(() => {
     return employeesList.find(e => e.email === email) || {
-      name: role === 'hr' ? 'Anjali Roy' : role === 'qc' ? 'Neha Kapoor' : role === 'pm' ? 'Karan Singh' : 'Aarav Mehta',
+      name: role === 'hr' ? 'HR-USER' : role === 'qc' ? 'QC-USER' : role === 'pm' ? 'PM-USER' : 'EMP-USER',
       email: email || (role === 'hr' ? 'hr@vidyaatech.com' : role === 'qc' ? 'qc@vidyaatech.com' : role === 'pm' ? 'pm@vidyaatech.com' : 'employee@vidyaatech.com'),
       role: role === 'hr' ? 'HR Manager' : role === 'qc' ? 'Quality Analyst' : role === 'pm' ? 'Project Manager' : 'Senior Associate',
       avatar: role === 'hr' ? 'AR' : role === 'qc' ? 'NK' : role === 'pm' ? 'KS' : 'AM',
       tint: '#e4efff',
-      id: role === 'hr' ? 'EMP-0101' : role === 'qc' ? 'EMP-0140' : role === 'pm' ? 'EMP-0102' : 'EMP-0142',
-      baseSalary: role === 'hr' ? 50000 : role === 'qc' ? 32000 : role === 'pm' ? 55000 : 28000
+      id: role === 'hr' ? 'EMP-0101' : role === 'qc' ? 'EMP-0140' : role === 'pm' ? 'EMP-0102' : 'EMP-0142'
     };
   }, [employeesList, email, role]);
 
@@ -4656,6 +5362,7 @@ function EmployeeDashboard({onLogout,role='employee', email}){
     HR_Leaves: 'HR Leaves Approval',
     HR_Grievances: 'HR Grievances Ops',
     HR_Payroll: 'HR Payroll Operations',
+    HR_Attendance: 'HR Attendance Administration',
     HR_Directory: 'HR Staff Directory',
     HR_Reports: 'HR Audits & Reports',
     PM_Overview: 'PM Dashboard',
@@ -4716,6 +5423,7 @@ function EmployeeDashboard({onLogout,role='employee', email}){
               <button className={page==='HR_Leaves'?'active':''} onClick={()=>setPage('HR_Leaves')}><Palmtree/>Leave Approvals<em>{getLeaves().filter(l => l.status === 'Pending').length}</em></button>
               <button className={page==='HR_Grievances'?'active':''} onClick={()=>setPage('HR_Grievances')}><MessageSquareWarning/>Grievances<em>{JSON.parse(localStorage.getItem('vidyaatech-grievances')||'[]').filter(g => ['Open', 'In Progress'].includes(g.status)).length}</em></button>
               <button className={page==='HR_Payroll'?'active':''} onClick={()=>setPage('HR_Payroll')}><WalletCards/>Payroll Ops</button>
+              <button className={page==='HR_Attendance'?'active':''} onClick={()=>setPage('HR_Attendance')}><CalendarDays/>Attendance Admin</button>
               <button className={page==='HR_Directory'?'active':''} onClick={()=>setPage('HR_Directory')}><Users/>Directory</button>
               <button className={page==='HR_Reports'?'active':''} onClick={()=>setPage('HR_Reports')}><FileBarChart/>Reports</button>
             </>
@@ -4737,8 +5445,8 @@ function EmployeeDashboard({onLogout,role='employee', email}){
               <button className={page==='Production'?'active':''} onClick={()=>setPage('Production')}><BarChart3/>Production</button>
               {(isQC || isPM)&&<button className={page==='QA'?'active qa-nav':''} onClick={()=>setPage('QA')}><ShieldCheck/>QA Review<em>{getQARecords().filter(r=>r.status==='Pending').length}</em></button>}
               <button className={page==='Attendance'?'active':''} onClick={()=>setPage('Attendance')}><CalendarDays/>Attendance</button>
-              <button className={page==='Grievances'?'active':''} onClick={()=>setPage('Grievances')}><MessageSquareWarning/>Grievances</button>
-              <button className={page==='Payslips'?'active':''} onClick={()=>setPage('Payslips')}><ReceiptText/>Payslips<em className="nav-new">1</em></button>
+              <button className={page==='Grievances'?'active':''} onClick={()=>setPage('Grievances')}>Grievances</button>
+              {!isQC && !isPM && <button className={page==='Payslips'?'active':''} onClick={()=>setPage('Payslips')}>Payslips<em className="nav-new">1</em></button>}
               <button><FolderKanban/>My projects</button>
             </>
           )}
@@ -4774,6 +5482,7 @@ function EmployeeDashboard({onLogout,role='employee', email}){
             {page === 'HR_Leaves' && <HRLeavesModule />}
             {page === 'HR_Grievances' && <HRGrievancesModule />}
             {page === 'HR_Payroll' && <HRPayrollModule />}
+            {page === 'HR_Attendance' && <HRAttendanceAdminModule />}
             {page === 'HR_Directory' && <HRDirectoryModule />}
             {page === 'HR_Reports' && <HRReportsModule />}
           </div>
@@ -4795,7 +5504,7 @@ function EmployeeDashboard({onLogout,role='employee', email}){
             <section className="employee-metrics">
               <div className="employee-metric card"><span className="violet"><BriefcaseBusiness/></span><div><small>Projects this month</small><strong>3</strong><p><em>2 active</em> · 1 completed</p></div></div>
               <div className="employee-metric card"><span className="amber"><Clock3/></span><div><small>Accumulated lag</small><strong>{currentUser.lag || 0} <i>units</i></strong><p className="improving"><ArrowDownRight/> 42 units recovered</p></div></div>
-              <div className="employee-metric card"><span className="emerald"><IndianRupee/></span><div><small>Effective salary</small><strong>₹{(currentUser.baseSalary || 24000) + 6560}</strong><p>Projected for June 2026</p></div></div>
+              <div className="employee-metric card"><span className="emerald"><TrendingUp/></span><div><small>Performance Score</small><strong>{currentUser.score || 0}</strong><p>Quality score this month</p></div></div>
             </section>
             <section className="employee-grid">
               <div className="card calendar-card">
@@ -4849,13 +5558,14 @@ function normalizeRole(role) {
 }
 
 function Root() {
+  const authEnabled = import.meta.env.VITE_AUTH_ENABLED !== 'false';
   const [authStatus, setAuthStatus] = useState('checking');
   const [currentUser, setCurrentUser] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
-  const [profileComplete, setProfileComplete] = useState(() => localStorage.getItem('vidyaatech-profile') === 'complete');
+  const [profileComplete, setProfileComplete] = useState(false);
   const registerToken = new URLSearchParams(window.location.search).get('register');
 
   useEffect(() => {
@@ -4868,6 +5578,12 @@ function Root() {
       setCurrentUser({ role: requestedRole, email: '', profileComplete: true, developmentPreview: true });
       setAuthStatus('authenticated');
       console.info('[DEV PREVIEW] Dashboard role preview is enabled; this is not authentication.');
+      return undefined;
+    }
+
+    if (!authEnabled) {
+      setCurrentUser(null);
+      setAuthStatus('unauthenticated');
       return undefined;
     }
 
@@ -4908,6 +5624,7 @@ function Root() {
   }, []);
 
   const handleLogin = async () => {
+    if (!authEnabled) return;
     setAuthError('');
     if (!email.trim() || !password) {
       setAuthError('Enter your work email and password to continue.');
@@ -4956,7 +5673,7 @@ function Root() {
     }
   };
 
-  if (registerToken) return <OnboardingSelfRegistration />;
+  if (registerToken && authEnabled) return <OnboardingSelfRegistration />;
 
   if (authStatus !== 'authenticated' || !currentUser) {
     return (
@@ -4969,6 +5686,7 @@ function Root() {
         setShowPassword={setShowPassword}
         checkingSession={authStatus === 'checking'}
         loading={authStatus === 'checking' || authStatus === 'submitting'}
+        authEnabled={authEnabled}
         error={authError}
         onLogin={handleLogin}
       />
