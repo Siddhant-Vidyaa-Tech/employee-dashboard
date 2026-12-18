@@ -22,7 +22,7 @@ test("regression baseline: auth permissions matrix unchanged", () => {
 test("regression baseline: session cookie security unchanged", () => {
   const { COOKIE_OPTIONS } = require("../../config/sessionCookie");
   assert.equal(COOKIE_OPTIONS.httpOnly, true);
-  assert.equal(COOKIE_OPTIONS.sameSite, "lax");
+  assert.equal(COOKIE_OPTIONS.sameSite, "none");
   assert.equal(COOKIE_OPTIONS.path, "/");
 });
 

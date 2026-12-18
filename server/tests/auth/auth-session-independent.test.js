@@ -30,14 +30,14 @@ test("requireAuth: rejects request without session cookie (401 UNAUTHENTICATED)"
   assert.equal(res.body.code, "UNAUTHENTICATED");
 });
 
-// --- Session cookie config: httpOnly, secure (non-dev), sameSite lax ---
-test("session cookie config: httpOnly, sameSite lax, secure flag configured", () => {
+// --- Session cookie config: httpOnly, secure (non-dev), sameSite none (cross-site) ---
+test("session cookie config: httpOnly, sameSite none, secure flag configured", () => {
   const content = fs.readFileSync(
     path.join(repoRoot, "server", "config", "sessionCookie.js"),
     "utf8"
   );
   assert.ok(/httpOnly:\s*true/i.test(content), "cookie must be httpOnly");
-  assert.ok(/sameSite:\s*['\"]lax['\"]/i.test(content), "cookie sameSite must be lax");
+  assert.ok(/sameSite:\s*['\"]none['\"]/i.test(content), "cookie sameSite must be none");
   assert.ok(/secure:/i.test(content), "cookie secure flag must be configured");
 });
 

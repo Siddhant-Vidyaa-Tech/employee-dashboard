@@ -49,13 +49,13 @@ test("apiClient uses credentials: include for session cookies", () => {
   assert.ok(/credentials:\s*'include'/i.test(content), "apiClient must send credentials");
 });
 
-test("session cookie config: httpOnly, secure (non-dev), sameSite lax", () => {
+test("session cookie config: httpOnly, secure (non-dev), sameSite none", () => {
   const content = fs.readFileSync(
     path.join(repoRoot, "server", "config", "sessionCookie.js"),
     "utf8"
   );
   assert.ok(/httpOnly:\s*true/i.test(content), "cookie must be httpOnly");
-  assert.ok(/sameSite:\s*['"]lax['"]/i.test(content), "cookie sameSite must be lax");
+  assert.ok(/sameSite:\s*['"]none['"]/i.test(content), "cookie sameSite must be none");
   assert.ok(/secure:/i.test(content), "cookie secure flag must be configured");
 });
 

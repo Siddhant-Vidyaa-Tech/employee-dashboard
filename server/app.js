@@ -36,24 +36,23 @@ app.get("/", (req, res) => {
   res.send("Employee Dashboard API Running...");
 });
 
-// Connect to MongoDB and attach the shared rate limiter after connectDB().
-// Production: fails closed if MongoDB is unavailable at startup.
-// Development/test: rate limiter attaches but middleware falls back to in-memory
-// when NODE_ENV is not set or no shared limiter is available.
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok", service: "ems-staging-backend" });
+});
+
+// Attach the shared rate limiter after connectDB().
+// connectDB() is called once in server.js startServer() before app.listen().
+// The health check GET / always responds independently of DB connection.
+// Rate limiter: if MongoDB-backed attachment fails, the app continues with
+// in-memory rate limiting fallback instead of crashing.
 (async () => {
   try {
-    if (process.env.NODE_ENV) {
-      await connectDB();
-    }
     await attachMongoRateLimiter(app, { env: process.env });
   } catch (err) {
-    if (process.env.NODE_ENV !== "development" && process.env.NODE_ENV !== "test") {
-      console.error(
-        "❌ Failed to initialize MongoDB-backed rate limiter:",
-        err.message,
-      );
-      process.exit(1);
-    }
+    console.error(
+      "⚠️ Failed to attach MongoDB-backed rate limiter (using in-memory fallback):",
+      err.message,
+    );
   }
 })();
 

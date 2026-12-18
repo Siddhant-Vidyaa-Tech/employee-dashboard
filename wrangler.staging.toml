@@ -15,7 +15,7 @@ command = "npm run build"
 destination = "dist"
 
 [env.staging.vars]
-VITE_API_BASE_URL = "https://api-staging-ems.onrender.com"
+VITE_API_BASE_URL = "https://ems-staging-backend.onrender.com"
 VITE_ENABLE_DEV_ROLE_PREVIEW = "false"
 
 # Note: This file is a template for reference only.

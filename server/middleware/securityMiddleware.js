@@ -11,7 +11,13 @@ function createSecurityMiddleware({ env = process.env } = {}) {
   const allowedOrigins = getAllowedOrigins(env);
   const corsMiddleware = cors({
     origin(origin, callback) {
-      if (!origin) {return callback(null, false);}
+      // Allow requests without an Origin header: direct browser navigation,
+      // same-origin requests, and server-to-server calls. These are not
+      // cross-site state-changing requests and don't need CORS preflight
+      // validation. CSRF protection for state-changing /api/* routes is
+      // enforced separately by requireTrustedOrigin() which validates the
+      // Origin header on POST/PUT/PATCH/DELETE.
+      if (!origin) { return callback(null, true); }
       return callback(null, allowedOrigins.has(origin));
     },
     credentials: true,
@@ -33,7 +39,7 @@ function createSecurityMiddleware({ env = process.env } = {}) {
       "style-src 'self' https://fonts.googleapis.com; " +
       "font-src 'self' https://fonts.gstatic.com; " +
       "img-src 'self' data:; " +
-      "connect-src 'self' https://api.vidyaatech.com; " +
+      "connect-src 'self' https://ems-staging-backend.onrender.com; " +
       "frame-ancestors 'none'; " +
       "base-uri 'self'; " +
       "form-action 'self'; " +
