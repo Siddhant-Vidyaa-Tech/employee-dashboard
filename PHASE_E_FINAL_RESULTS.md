@@ -105,7 +105,7 @@ The following is required to unblock the remaining 2 tests and complete security
 
 Construct `TEST_MONGODB_URI`:
 ```bash
-TEST_MONGODB_URI="mongodb://stage3a-writer:<password>@127.0.0.1:27017/ems_stage3a_test?authSource=ems_stage3a_test"
+TEST_MONGODB_URI="[REDACTED]"
 ```
 
 ### 2. Confirm TEST_MONGODB_URI set with credentials
@@ -113,13 +113,13 @@ TEST_MONGODB_URI="mongodb://stage3a-writer:<password>@127.0.0.1:27017/ems_stage3
 Then set STAGE3A flags and run:
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:<password>@127.0.0.1:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/models/user-reference-index.integration.test.js tests/integration/production-integration.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/models/user-reference-index.integration.test.js tests/integration/production-integration.test.js
 ```
 
 ### 3. Run full suite once E8 is unblocked
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:<password>@127.0.0.1:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/**/*.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/**/*.test.js
 ```
 
 **Expected final result:** 294 pass, 0 fail, 0 skip, exit code 0.

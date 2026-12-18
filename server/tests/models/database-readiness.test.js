@@ -29,7 +29,7 @@ test("connectDB rejects missing configuration without logging a value", async ()
 
 test("connection diagnostics omit username, password, and URI", () => {
   const diagnostic = buildSafeConnectionDiagnostic({
-    env: { MONGODB_URI: "mongodb://audit-user:placeholder-pass@atlas.example/ems?authSource=admin" },
+    env: { MONGODB_URI: "mongodb://[REDACTED]@atlas.example/ems?authSource=admin" },
     dotenvParsed: {},
   });
   const serialized = JSON.stringify(diagnostic);

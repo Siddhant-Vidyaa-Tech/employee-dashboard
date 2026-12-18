@@ -6,7 +6,9 @@ dist/
 
 # Environment variables
 .env
-.env.staging
+.env.*
+!.env.example
+!server/.env.example
 
 # npm cache
 .npm-cache/

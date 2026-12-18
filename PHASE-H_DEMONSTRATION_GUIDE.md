@@ -67,7 +67,7 @@ All accounts are synthetic. Do not use real credentials.
 Password policy: min 15 chars, max 72 UTF-8 bytes (all above comply).
 
 MongoDB Atlas connection (from .env — DO NOT expose in demo):
-  MONGODB_URI=mongodb+srv://siddhant:***@cluster0.qqpe50g.mongodb.net/?appName=Cluster0
+  MONGODB_URI=[REDACTED]
 
 Database name: ems
 Collections: users, employees, sessions, employeeassignments, projects, subprojects,

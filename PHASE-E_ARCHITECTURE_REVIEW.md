@@ -127,7 +127,7 @@ Risk W1-5 — R1 scope check depends on productionDate for assignment lookup (ME
 
 3.2 Current code state (as observed)
 -------------------------------------
-- .env uses mongodb+srv://siddhant:***@cluster0.qqpe50g.mongodb.net/ (Atlas SRV)
+- .env uses [REDACTED] (Atlas SRV)
 - server/config/db.js: mongoose.connect(uri, { dbName: "ems", autoIndex: false,
   autoCreate: false })
 - QA test plan references mongodb://localhost/ems_stage3a_test as test target

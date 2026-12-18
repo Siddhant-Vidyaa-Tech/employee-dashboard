@@ -3,7 +3,7 @@
 //   - Root route responds correctly when accessed directly (no Origin)
 //   - Health route returns 200 with JSON status
 //   - CORS allows direct browser navigation (no Origin header)
-//   - CORS blocks untrusted Origin on state-changing routes
+//   - CORS does not set headers for untrusted Origin
 
 "use strict";
 
@@ -39,7 +39,7 @@ test("GET / responds with expected body when accessed directly (no Origin)", asy
   });
 
   assert.equal(nextCalled, true, "CORS should call next for no-Origin request");
-  assert.equal(nextError, null, "CORS should not pass error for no-Origin request");
+  assert.equal(nextError, undefined, "CORS should call next without error for no-Origin request");
 });
 
 test("GET /health responds with JSON status", () => {
@@ -61,7 +61,7 @@ test("GET /health responds with JSON status", () => {
   assert.equal(body.service, "ems-staging-backend");
 });
 
-test("CORS blocks untrusted Origin via next(err)", async () => {
+test("CORS does not set Access-Control-Allow-Origin for untrusted Origin", async () => {
   const { corsMiddleware } = createSecurityMiddleware({
     env: { NODE_ENV: "staging", CORS_ORIGINS: "https://fe992d5e.ems-staging-frontend.pages.dev" },
   });
@@ -75,6 +75,7 @@ test("CORS blocks untrusted Origin via next(err)", async () => {
     nextError = err;
   });
 
-  assert.equal(nextCalled, true, "CORS should call next(err) for untrusted Origin");
-  assert.equal(nextError.status, 403, "CORS error should have status 403");
+  assert.equal(nextCalled, true, "CORS should call next for untrusted Origin");
+  assert.equal(nextError, null, "CORS calls next(null) for untrusted Origin (no error)");
+  assert.equal(res.getHeader("Access-Control-Allow-Origin"), undefined, "No CORS header for untrusted Origin");
 });

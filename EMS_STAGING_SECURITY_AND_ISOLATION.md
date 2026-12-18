@@ -11,7 +11,7 @@ Staging is completely isolated from production. No production resources are acce
 
 | Isolation Dimension | Staging Value | Production Value | Isolated? |
 |---------------------|---------------|------------------|-----------|
-| Database connection string | `mongodb+srv://staging_user:****@staging-cluster.*.mongodb.net/ems_staging` | `mongodb+srv://prod_user:****@prod-cluster.*.mongodb.net/ems` | Yes — different URI, different user, different database |
+| `mongodb+srv://[REDACTED]/ems_staging` | `mongodb+srv://[REDACTED]/ems` | Yes — different URI, different user, different database |
 | Database user | `staging_user` (least-privilege, ems_staging only) | `prod_user` (production scope) | Yes |
 | Session cookie name | `ems_session_staging` | `ems_session` | Yes |
 | Session cookie secret | Staging secret | Production secret | Yes |

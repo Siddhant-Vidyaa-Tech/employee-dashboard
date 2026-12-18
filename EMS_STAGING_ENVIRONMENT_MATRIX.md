@@ -12,7 +12,7 @@ All environment variables used by the EMS application have been reconciled again
 | Variable | Used By | Required | Staging Value/Type | Secret? | Verification |
 |----------|---------|----------|-------------------|---------|--------------|
 | NODE_ENV | server/config/db.js, server/app.js, server/config/sessionCookie.js | Yes | `staging` | No | Verified in source |
-| MONGODB_URI | server/config/db.js (connectDB) | Yes | `mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/ems_staging?retryWrites=true&w=majority` | Yes | Verified in source |
+| MONGODB_URI | server/config/db.js (connectDB) | Yes | `[REDACTED]` | Yes | Verified in source |
 | MONGODB_DB_NAME | server/config/db.js (getDatabaseName) | No (auto-resolves to `ems_staging` when NODE_ENV=staging) | `ems_staging` | No | Verified in source |
 | PORT | server/server.js (startServer) | No (default 5000) | Render assigns automatically | No | Verified in source |
 | SESSION_TTL_SECONDS | server/config/sessionCookie.js | No (default 28800) | `28800` (8 hours) | No | Verified in source |
@@ -49,7 +49,7 @@ NODE_ENV=staging
 # --- MongoDB Connection (Staging — Isolated from Production) ---
 # Replace with staging MongoDB Atlas connection string.
 # MUST point to ems_staging database, NEVER to production ems database.
-MONGODB_URI=mongodb+srv://staging_user:<password>@staging-cluster.abc123.mongodb.net/ems_staging?retryWrites=true&w=majority
+MONGODB_URI=[REDACTED]
 MONGODB_DB_NAME=ems_staging
 
 # --- Server Configuration ---

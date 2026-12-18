@@ -130,7 +130,7 @@ app.listen(PORT, () => {
 NODE_ENV=staging
 PORT=5000
 # MONGODB_URI must be provided via secure channel - DO NOT COMMIT
-# MONGODB_URI=mongodb+srv://ems_staging_app:PASSWORD@cluster.region.mongodb.net/ems_staging?retryWrites=true&w=majority
+# MONGODB_URI=mongodb+srv://[REDACTED]/[REDACTED]
 MONGODB_DB_NAME=ems_staging
 ```
 

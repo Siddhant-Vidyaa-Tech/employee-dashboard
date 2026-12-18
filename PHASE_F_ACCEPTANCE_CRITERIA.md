@@ -14,7 +14,7 @@
 ### 0.1 Test execution command (all modules)
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/**/*.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/**/*.test.js
 ```
 
 Expected: 294 pass, 0 fail, 0 skip, exit code 0.
@@ -104,7 +104,7 @@ Before any Phase F module is accepted, the full 294-test suite must pass (verifi
 ```bash
 # New test file: server/tests/attendance/attendance-functional.test.js
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/attendance/attendance-functional.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/attendance/attendance-functional.test.js
 ```
 
 Expected: All tests pass, exit code 0.
@@ -156,7 +156,7 @@ Expected: All tests pass, exit code 0.
 
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/leave/leave-functional.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/leave/leave-functional.test.js
 ```
 
 Expected: All tests pass, exit code 0.
@@ -221,7 +221,7 @@ Expected: All tests pass, exit code 0.
 
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/payroll/payroll-persistence.test.js tests/payroll/payroll-approval.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/payroll/payroll-persistence.test.js tests/payroll/payroll-approval.test.js
 ```
 
 Expected: All tests pass, exit code 0.
@@ -274,7 +274,7 @@ Expected: All tests pass, exit code 0.
 
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/payroll/payslip-functional.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/payroll/payslip-functional.test.js
 ```
 
 Expected: All tests pass, exit code 0.
@@ -326,7 +326,7 @@ Expected: All tests pass, exit code 0.
 
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/grievances/grievance-functional.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/grievances/grievance-functional.test.js
 ```
 
 Expected: All tests pass, exit code 0.
@@ -384,7 +384,7 @@ Expected: All tests pass, exit code 0.
 
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/reports/report-functional.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/reports/report-functional.test.js
 ```
 
 Expected: All tests pass, exit code 0.
@@ -408,7 +408,7 @@ Expected: All tests pass, exit code 0.
 
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/**/*.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/**/*.test.js
 ```
 
 **Gate rule:** If any of the 294 existing tests fail or are skipped (beyond the 6 E8 integration tests pending account provisioning), Phase F module is NOT accepted.

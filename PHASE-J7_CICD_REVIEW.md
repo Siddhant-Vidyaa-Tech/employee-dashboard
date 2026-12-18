@@ -92,7 +92,7 @@ Steps:
 5. Run server test suite — `node --test server/tests/` ✅
 
 .env.example content (verified): placeholder values only, no real credentials:
-- MONGODB_URI=mongodb://<username>:***@<atlas-host>/ems
+- MONGODB_URI=[REDACTED]
 - SECURITY_EMAIL_API_KEY= (empty)
 - NODE_ENV=development, PORT=5000, etc.
 

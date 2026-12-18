@@ -27,13 +27,13 @@ Run from `C:/Users/admin/Documents/Employee Dashboard/server/`:
 ### E8 Integration Tests (trigger immediately once VT-DATABASE confirms provisioning)
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/models/user-reference-index.integration.test.js tests/integration/production-integration.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/models/user-reference-index.integration.test.js tests/integration/production-integration.test.js
 ```
 
 ### Full Suite Regression (after E8 passes)
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/**/*.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/**/*.test.js
 ```
 
 ---
@@ -44,7 +44,7 @@ STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_M
 |---|---|---|
 | `STAGE3A_RUN_LOCAL_DB_TESTS` | `true` | Explicit opt-in gate that enables the 6 E8 integration tests (4 production-integration + 2 user-reference-index). Without it, tests skip with message "requires explicit local disposable replica-set opt-in". |
 | `STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED` | `true` | Confirmed by VT-QA/VT-DATABASE that a test-only account exists. Validated by `validateIntegrationTestMode()` in `migrations/001_foundation_dry_run.js`. Throws if not "true". |
-| `TEST_MONGODB_URI` | `mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test` | Must point exclusively to `ems_stage3a_test` on `localhost`/`127.0.0.1`. Explicitly rejects `ems` production database and any non-local host. |
+| `TEST_MONGODB_URI` | `[REDACTED]` | Must point exclusively to `ems_stage3a_test` on `localhost`/`127.0.0.1`. Explicitly rejects `ems` production database and any non-local host. |
 
 > **Note:** `MONGODB_URI` environment variable is NOT used by the test suite. Do not set it.
 
@@ -162,7 +162,7 @@ The 6 currently-skipped tests are exactly the E8 integration tests (4 production
 ### Once confirmed, VT-QA will execute:
 ```bash
 cd "C:/Users/admin/Documents/Employee Dashboard/server"
-STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="mongodb://stage3a-writer:***@localhost:27017/ems_stage3a_test?authSource=ems_stage3a_test" node --test tests/**/*.test.js
+STAGE3A_RUN_LOCAL_DB_TESTS=true STAGE3A_TEST_WRITE_ACCOUNT_CONFIRMED=true TEST_MONGODB_URI="[REDACTED]" node --test tests/**/*.test.js
 ```
 
 **Expected final result:** 294 pass, 0 fail, 0 skip, exit code 0.

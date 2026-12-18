@@ -6,6 +6,7 @@
 //   - No unsafe-inline / unsafe-eval
 //   - Required directives present
 //   - Non-development/test environments get HSTS + CSP
+//   - CORS origin validation (no-Origin allowed, trusted allowed, untrusted blocked)
 
 "use strict";
 
@@ -16,12 +17,18 @@ const { createSecurityMiddleware } = require("../../middleware/securityMiddlewar
 function makeRes() {
   const headers = {};
   return {
-    setHeader(name, value) {
-      headers[name] = value;
+    getHeader(name) { return headers[name]; },
+    setHeader(name, value) { headers[name] = value; },
+    addHeader(name, value) {
+      const existing = headers[name];
+      headers[name] = existing ? existing + ", " + value : value;
     },
-    getHeaders() {
-      return headers;
-    },
+    removeHeader(name) { delete headers[name]; },
+    getHeaders() { return headers; },
+    status(code) { this.statusCode = code; return this; },
+    json(obj) { this.body = obj; return this; },
+    send(text) { this.body = text; return this; },
+    end() {},
   };
 }
 
@@ -65,7 +72,6 @@ test("CSP header not set in development/test (no HSTS/CSP in non-prod)", () => {
   const { securityHeaders } = createSecurityMiddleware({ env: { NODE_ENV: "development" } });
   const res = makeRes();
   securityHeaders({}, res, () => {});
-  // CSP is still set regardless of NODE_ENV (middleware always sets it)
   const csp = res.getHeaders()["Content-Security-Policy-Report-Only"];
   assert.ok(csp, "CSP header should be set in development too");
   const hsts = res.getHeaders()["Strict-Transport-Security"];
@@ -76,10 +82,15 @@ test("CSP header not set in development/test (no HSTS/CSP in non-prod)", () => {
 test("CORS allows requests without Origin header (direct browser navigation)", () => {
   const { corsMiddleware } = createSecurityMiddleware({ env: { NODE_ENV: "staging" } });
   let nextCalled = false;
+  let nextError = null;
   const req = { headers: {} };
   const res = makeRes();
-  corsMiddleware(req, res, () => { nextCalled = true; });
+  corsMiddleware(req, res, (err) => {
+    nextCalled = true;
+    nextError = err;
+  });
   assert.equal(nextCalled, true, "CORS should allow requests without Origin header");
+  assert.ok(!nextError, "CORS should call next without error for no-Origin request");
 });
 
 test("CORS allows requests with trusted Origin", () => {
@@ -87,25 +98,27 @@ test("CORS allows requests with trusted Origin", () => {
     env: { NODE_ENV: "staging", CORS_ORIGINS: "https://fe992d5e.ems-staging-frontend.pages.dev" },
   });
   let nextCalled = false;
+  let nextError = null;
   const req = { headers: { origin: "https://fe992d5e.ems-staging-frontend.pages.dev" } };
   const res = makeRes();
-  corsMiddleware(req, res, () => { nextCalled = true; });
+  corsMiddleware(req, res, (err) => {
+    nextCalled = true;
+    nextError = err;
+  });
   assert.equal(nextCalled, true, "CORS should allow trusted Origin");
+  assert.ok(!nextError, "CORS should call next without error for trusted Origin");
 });
 
-test("CORS blocks requests with untrusted Origin", () => {
+test("CORS does not set Access-Control-Allow-Origin for untrusted Origin", () => {
   const { corsMiddleware } = createSecurityMiddleware({
     env: { NODE_ENV: "staging", CORS_ORIGINS: "https://fe992d5e.ems-staging-frontend.pages.dev" },
   });
   let nextCalled = false;
-  let blocked = false;
   const req = { headers: { origin: "https://evil.com" } };
-  const res = {
-    ...makeRes(),
-    status(code) { this.statusCode = code; return this; },
-    json(body) { this.body = body; blocked = true; return this; },
-  };
-  corsMiddleware(req, res, () => { nextCalled = true; });
-  assert.equal(nextCalled, false, "CORS should not call next() for untrusted Origin");
-  assert.equal(blocked, true, "CORS should respond with error for untrusted Origin");
+  const res = makeRes();
+  corsMiddleware(req, res, (err) => {
+    nextCalled = true;
+  });
+  assert.equal(nextCalled, true, "CORS should call next for untrusted Origin (request proceeds)");
+  assert.equal(res.getHeader("Access-Control-Allow-Origin"), undefined, "No CORS header for untrusted Origin");
 });

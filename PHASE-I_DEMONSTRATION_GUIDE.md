@@ -73,7 +73,7 @@ Create these in MongoDB ems database (users + employees collections) via mongosh
 or MongoDB Compass BEFORE the demo. Password hashes: bcryptjs work factor 12.
 
 MongoDB URI (from .env — DO NOT display during demo):
-  MONGODB_URI=mongodb+srv://siddhant:***@cluster0.qqpe50g.mongodb.net/?appName=Cluster0
+  MONGODB_URI=[REDACTED]
 
 ================================================================================
 4. PRE-DEMONSTRATION SETUP (VS CODE)

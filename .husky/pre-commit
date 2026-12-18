@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Pre-commit hook: secret scanning
+# Scans staged files for potential secrets before commit.
+# Exits non-zero if secrets are detected.
+
+set -e
+
+# Patterns that indicate potential secrets
+SECRET_PATTERNS=(
+  'mongodb+srv://[a-zA-Z0-9_.-]+:[a-zA-Z0-9!@#$%^&*()_+]+@'
+  'mongodb://[a-zA-Z0-9_.-]+:[a-zA-Z0-9!@#$%^&*()_+]+@'
+  'SESSION_COOKIE_SECRET=[^[\"]*[a-zA-Z0-9!@#$%^&*()_+]{8,}'
+  'RATE_LIMIT_SECRET=[^[\"]*[a-zA-Z0-9!@#$%^&*()_+]{8,}'
+  'SECURITY_EMAIL_API_KEY=[^[\"]*[a-zA-Z0-9!@#$%^&*()_+]{8,}'
+  'MONGODB_URI=[^[\"]*[a-zA-Z0-9!@#$%^&*()_+]{8,}'
+  'DATABASE_URL=[^[\"]*[a-zA-Z0-9!@#$%^&*()_+]{8,}'
+  'STAGE3A_TEST_PASSWORD=[^[\"]*[a-zA-Z0-9!@#$%^&*()_+]{8,}'
+  'NEWSECUREPASS'
+  'NewSecurePass123'
+  'siddhant:***'
+  'stage3a-writer:***'
+  'audit-user:***'
+  'staging_user:***'
+  'prod_user:***'
+)
+
+# Get list of staged files
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+FOUND_SECRETS=0
+
+for FILE in $STAGED_FILES; do
+  # Skip binary files
+  if git diff --cached --numstat "$FILE" | grep -q '^-'; then
+    continue
+  fi
+
+  # Scan staged content
+  for PATTERN in "${SECRET_PATTERNS[@]}"; do
+    if git show ":$FILE" 2>/dev/null | grep -qiE "$PATTERN"; then
+      echo "SECRET DETECTED in $FILE: pattern '$PATTERN'"
+      FOUND_SECRETS=1
+    fi
+  done
+done
+
+if [ $FOUND_SECRETS -eq 1 ]; then
+  echo ""
+  echo "ERROR: Potential secrets detected in staged files."
+  echo "Replace all credential values with [REDACTED] placeholders before committing."
+  echo "Do NOT commit real passwords, API keys, or connection strings."
+  exit 1
+fi
+
+echo "Secret scan passed — no secrets detected."
+exit 0

@@ -344,7 +344,7 @@ Impact on Milestone 4: Route documentation update; no functional change to exist
 ================================================================================
 
 R1 — Committed secrets (CRITICAL)
-  .env file contains real MongoDB Atlas credentials (mongodb+srv://siddhant:***@cluster0...).
+  .env file contains real MongoDB Atlas credentials ([REDACTED]).
   Must be removed from git history and secrets rotated. All secrets must live in the
   deployment secret store (Cloudflare secrets / environment variables), never in source.
 

@@ -154,7 +154,7 @@ MongoDB Atlas M0 free clusters require IP Access List entries. Connections from 
 ### Connection String Format (Not to Be Exposed)
 
 ```
-mongodb+srv://ems_staging_app:PASSWORD@cluster-staging.xxxxx.mongodb.net/ems_staging?retryWrites=true&w=majority
+mongodb+srv://[REDACTED]@[REDACTED]/[REDACTED]
 ```
 
 **This connection string must NEVER be exposed in chat, reports, or version control.**
