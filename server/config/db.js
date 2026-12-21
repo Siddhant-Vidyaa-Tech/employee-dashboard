@@ -129,17 +129,56 @@ async function connectDB({
   }
 
   try {
-    await mongooseClient.connect(uri, {
+    const connectOptions = {
       dbName: targetDb,
       autoIndex: false,
       autoCreate: false,
-    });
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
+      socketTimeoutMS: 45000,
+      retryWrites: true,
+      w: "majority",
+    };
+
+    // authSource: if explicitly configured via env var, use it.
+    // MongoDB driver defaults to the database name in the URI path when
+    // authSource is omitted. For Atlas users created in the `admin` database,
+    // authSource=admin must be set explicitly.
+    const authSource = env && env.MONGODB_AUTH_SOURCE;
+    if (authSource && typeof authSource === "string" && authSource.trim() !== "") {
+      connectOptions.authSource = authSource.trim();
+    }
+
+    await mongooseClient.connect(uri, connectOptions);
     logger.info("✅ MongoDB Connected");
     return mongooseClient.connection;
   } catch (error) {
+    const errorName = error?.name || "Error";
+    const errorCode = error?.code;
+    let errorCategory = "UNKNOWN";
+
+    // Classify error type for safe diagnostics (no credentials logged).
+    if (errorName === "MongoServerSelectionError"
+      || errorCode === "ETIMEDOUT"
+      || errorCode === "ECONNREFUSED"
+      || errorCode === "ENOTFOUND"
+      || errorCode === "EAICONOTFOUND"
+      || errorCode === "ECONNRESET") {
+      errorCategory = "NETWORK";
+    } else if (errorName === "MongoAuthError"
+      || errorCode === "AuthFailed"
+      || errorCode === "AuthenticationFailed") {
+      errorCategory = "AUTHENTICATION";
+    } else if (errorName === "MongoServerError"
+      || errorCode === "NS_NOT_FOUND"
+      || errorCode === "InvalidNamespace") {
+      errorCategory = "DATABASE";
+    }
+
     logger.error("❌ MongoDB Connection Error:", {
-      name: error?.name || "Error",
-      code: error?.code,
+      category: errorCategory,
+      name: errorName,
+      code: errorCode,
     });
     throw error;
   }

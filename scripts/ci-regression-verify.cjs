@@ -10,10 +10,10 @@ const path = require("node:path");
 const ROOT = path.resolve(__dirname, "..");
 
 // Measured baseline captured at J7 implementation time.
-// Baseline: 573 pass, 0 fail, 6 skipped, 579 total (all server tests including
+// Baseline: 579 pass, 0 fail, 6 skipped, 585 total (all server tests including
 // milestone-4-regression.test.js guard, measured via server/tests/**/*.test.js).
 // Update only via Director-authorised process.
-const BASELINE = { pass: 573, fail: 0, skipped: 6 };
+const BASELINE = { pass: 579, fail: 0, skipped: 6 };
 
 function main() {
   let result;

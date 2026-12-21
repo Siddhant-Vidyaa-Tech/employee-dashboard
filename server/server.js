@@ -65,6 +65,8 @@ if (require.main === module) {
         name: error?.name || "Error",
         code: error?.code,
       });
+      // Fail closed: exit with non-zero code so the platform (Render) can
+      // restart or mark the service as unhealthy.
       process.exitCode = 1;
     });
 
