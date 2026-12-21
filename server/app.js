@@ -13,10 +13,14 @@ const grievanceRoutes = require("./routes/grievanceRoutes");
 const cspRoutes = require("./routes/cspRoutes");
 const { requireAuth } = require("./middleware/authMiddleware");
 const { createSecurityMiddleware } = require("./middleware/securityMiddleware");
+const { createStagingRequestDiagnostic } = require("./middleware/stagingRequestDiagnostic");
 const connectDB = require("./config/db");
 const { attachMongoRateLimiter } = require("./services/rateLimitService");
 
 const app = express();
+if (process.env.NODE_ENV === "staging") {
+  app.use(createStagingRequestDiagnostic());
+}
 const security = createSecurityMiddleware();
 
 app.disable("x-powered-by");
@@ -37,6 +41,9 @@ app.get("/", (req, res) => {
 });
 
 app.get("/health", (req, res) => {
+  if (process.env.NODE_ENV === "staging" && req.stagingDiagnosticRequestId) {
+    res.set("X-Staging-Health-Diagnostic", req.stagingDiagnosticRequestId);
+  }
   res.status(200).json({ status: "ok", service: "ems-staging-backend" });
 });
 
