@@ -196,9 +196,16 @@ function sameIndex(left, right) {
 // ============================================================================
 
 async function checkDuplicateData(db, collection, keys, rawOptions) {
+  // Build $group _id using $field references to avoid inclusion-style expression error (code 17390)
+  // Using { _id: { field: 1 } } triggers MongoDB error 17390; must use { _id: { field: "$field" } }
+  const groupId = {};
+  for (const field of Object.keys(keys)) {
+    groupId[field] = `$${field}`;
+  }
+
   // For partial indexes, add a $match stage for the partial filter
   let pipeline = [
-    { $group: { _id: keys, count: { $sum: 1 }, ids: { $push: "$_id" } } },
+    { $group: { _id: groupId, count: { $sum: 1 }, ids: { $push: "$_id" } } },
     { $match: { count: { $gt: 1 } } },
   ];
 
@@ -421,7 +428,7 @@ async function main({ dryRun = false, env = process.env, args = process.argv.sli
     // Step 3: Duplicate-data checks for all unique indexes (pre-create)
     const duplicateReports = [];
     for (const planned of PLANNED_INDEXES) {
-      if (!proposed.options.unique) continue; // only check unique indexes
+      if (!planned.options.unique) continue; // only check unique indexes
       const dup = await checkDuplicateData(db, planned.collection, planned.keys, planned.options);
       duplicateReports.push(dup);
     }
