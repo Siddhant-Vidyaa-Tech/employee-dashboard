@@ -59,13 +59,36 @@ test("CSP header contains required directives", () => {
   assert.ok(csp.includes("script-src 'self'"), "script-src 'self'");
   assert.ok(csp.includes("style-src 'self' https://fonts.googleapis.com"), "style-src fonts");
   assert.ok(csp.includes("font-src 'self' https://fonts.gstatic.com"), "font-src gstatic");
-  assert.ok(csp.includes("img-src 'self' data:"), "img-src self data:");
-  assert.ok(csp.includes("connect-src 'self' https://ems-staging-backend.onrender.com"), "connect-src staging");
+  assert.ok(csp.includes("img-src 'self' data:"), "img-src self data");
+  assert.ok(csp.includes("connect-src 'self'"), "connect-src self");
   assert.ok(csp.includes("frame-ancestors 'none'"), "frame-ancestors none");
   assert.ok(csp.includes("base-uri 'self'"), "base-uri self");
   assert.ok(csp.includes("form-action 'self'"), "form-action self");
   assert.ok(csp.includes("object-src 'none'"), "object-src none");
   assert.ok(csp.includes("report-uri /api/v1/csp/report"), "report-uri endpoint");
+});
+
+test("CSP connect-src defaults to self without a stale deployment-specific host", () => {
+  const { securityHeaders } = createSecurityMiddleware({ env: { NODE_ENV: "staging" } });
+  const res = makeRes();
+  securityHeaders({}, res, () => {});
+  const csp = res.getHeaders()["Content-Security-Policy-Report-Only"];
+  assert.match(csp, /connect-src 'self';/);
+  assert.doesNotMatch(csp, /ems-staging-backend\.onrender\.com/);
+});
+
+test("CSP connect-src accepts only configured HTTPS origins", () => {
+  const { securityHeaders } = createSecurityMiddleware({
+    env: {
+      NODE_ENV: "staging",
+      CSP_CONNECT_ORIGINS: "https://api.example, https://cdn.example/path, https://user:pass@bad.example, javascript:alert(1)",
+    },
+  });
+  const res = makeRes();
+  securityHeaders({}, res, () => {});
+  const csp = res.getHeaders()["Content-Security-Policy-Report-Only"];
+  assert.match(csp, /connect-src 'self' https:\/\/api\.example;/);
+  assert.doesNotMatch(csp, /cdn\.example|bad\.example|javascript:/);
 });
 
 test("CSP header not set in development/test (no HSTS/CSP in non-prod)", () => {

@@ -7,8 +7,24 @@ function getAllowedOrigins(env = process.env) {
   return new Set(["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174"]);
 }
 
+function getCspConnectOrigins(env = process.env) {
+  const values = String(env.CSP_CONNECT_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean);
+  const origins = [];
+  for (const value of values) {
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {continue;}
+      if (!origins.includes(url.origin)) {origins.push(url.origin);}
+    } catch {
+      // Ignore invalid allowlist entries; connect-src remains restricted to 'self'.
+    }
+  }
+  return origins;
+}
+
 function createSecurityMiddleware({ env = process.env } = {}) {
   const allowedOrigins = getAllowedOrigins(env);
+  const connectSrc = ["'self'", ...getCspConnectOrigins(env)].join(" ");
   const corsMiddleware = cors({
     origin(origin, callback) {
       // Allow requests without an Origin header: direct browser navigation,
@@ -39,7 +55,7 @@ function createSecurityMiddleware({ env = process.env } = {}) {
       "style-src 'self' https://fonts.googleapis.com; " +
       "font-src 'self' https://fonts.gstatic.com; " +
       "img-src 'self' data:; " +
-      "connect-src 'self' https://ems-staging-backend.onrender.com; " +
+      `connect-src ${connectSrc}; ` +
       "frame-ancestors 'none'; " +
       "base-uri 'self'; " +
       "form-action 'self'; " +
@@ -61,4 +77,4 @@ function createSecurityMiddleware({ env = process.env } = {}) {
   return { allowedOrigins, corsMiddleware, securityHeaders, requireTrustedOrigin };
 }
 
-module.exports = { getAllowedOrigins, createSecurityMiddleware };
+module.exports = { getAllowedOrigins, getCspConnectOrigins, createSecurityMiddleware };
