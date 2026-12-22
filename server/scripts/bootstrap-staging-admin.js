@@ -127,8 +127,11 @@ async function bootstrapStagingAdmin({
         { $set: { ownerToken: lockToken, expiresAt: new Date(now.getTime() + LOCK_TTL_MS) } },
         { upsert: true, returnDocument: "after" }
       );
-    } catch {
-      throw new Error("Another bootstrap is in progress or the initial Admin was already provisioned.");
+    } catch (error) {
+      throw Object.assign(
+        new Error(`Lock acquisition failed: ${error.message}`),
+        { code: error.code, name: error.name }
+      );
     }
     const lock = await locks.findOne({ _id: LOCK_ID });
     if (lock?.ownerToken !== lockToken) {
@@ -177,7 +180,11 @@ async function bootstrapStagingAdmin({
     if (lockToken) {
       await db.collection("_ems_bootstrap_locks").deleteOne({ _id: LOCK_ID, ownerToken: lockToken }).catch(() => {});
     }
-    await mongooseInstance.disconnect();
+    try {
+      await mongooseInstance.disconnect();
+    } catch (disconnectError) {
+      process.stderr.write(`Disconnect warning: ${disconnectError.message}\n`);
+    }
   }
 }
 
@@ -204,7 +211,7 @@ async function main() {
 
 if (require.main === module) {
   main().catch(error => {
-    process.stderr.write(`Bootstrap failed: ${error.code || error.name || "Error"}. No credential or connection details were logged.\n`);
+    process.stderr.write(`Bootstrap failed: ${error.code || error.name || "Error"}: ${error.message || "no message"}. No credential or connection details were logged.\n`);
     process.exitCode = 1;
   });
 }
