@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const { EventEmitter } = require("node:events");
 const http = require("node:http");
+const path = require("node:path");
 const express = require("express");
 const { createSecurityMiddleware } = require("../../middleware/securityMiddleware");
 const { createStagingRequestDiagnostic } = require("../../middleware/stagingRequestDiagnostic");
@@ -194,9 +195,11 @@ test("diagnostic middleware refuses non-staging environments", () => {
 });
 
 test("staging-only health marker is UUID-only and absent outside staging", () => {
+  const serverDirectory = path.resolve(__dirname, "../..");
+  const appPath = path.join(serverDirectory, "app.js");
   const script = `
     const http = require('node:http');
-    const app = require('./app');
+    const app = require(${JSON.stringify(appPath)});
     const server = app.listen(0, () => {
       const port = server.address().port;
       const get = (path) => new Promise((resolve, reject) => {
@@ -213,7 +216,7 @@ test("staging-only health marker is UUID-only and absent outside staging", () =>
   `;
   const run = (nodeEnv) => {
     const output = execFileSync(process.execPath, ["-e", script], {
-      cwd: process.cwd(),
+      cwd: serverDirectory,
       env: { ...process.env, NODE_ENV: nodeEnv },
       encoding: "utf8",
       timeout: 15000,
