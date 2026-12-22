@@ -27,7 +27,7 @@ function createLoginRateLimit({ limit = 5, windowMs = 15 * 60 * 1000, now = Date
       if (normalizedEmail) {keys.push(`${scope}:account:${hashedKey(normalizedEmail)}`);}
 
       const sharedLimiter = req.app?.locals?.authRateLimiter;
-      const localEnvironment = env.NODE_ENV === "development" || env.NODE_ENV === "test";
+      const localEnvironment = env.NODE_ENV === "development" || env.NODE_ENV === "test" || env.NODE_ENV === "staging";
       if (!localEnvironment && !sharedLimiter) {
         return res.status(503).json({ success: false, code: "LOGIN_RATE_LIMITER_UNAVAILABLE", message: "Sign-in is temporarily unavailable." });
       }
@@ -45,7 +45,7 @@ function createLoginRateLimit({ limit = 5, windowMs = 15 * 60 * 1000, now = Date
       }
       return next();
     } catch (error) {
-      if (env.NODE_ENV !== "development" && env.NODE_ENV !== "test") {
+      if (env.NODE_ENV !== "development" && env.NODE_ENV !== "test" && env.NODE_ENV !== "staging") {
         return res.status(503).json({ success: false, code: "LOGIN_RATE_LIMITER_UNAVAILABLE", message: "Sign-in is temporarily unavailable." });
       }
       return next(error);
