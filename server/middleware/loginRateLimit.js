@@ -48,7 +48,22 @@ function createLoginRateLimit({ limit = 5, windowMs = 15 * 60 * 1000, now = Date
       if (env.NODE_ENV !== "development" && env.NODE_ENV !== "test" && env.NODE_ENV !== "staging") {
         return res.status(503).json({ success: false, code: "LOGIN_RATE_LIMITER_UNAVAILABLE", message: "Sign-in is temporarily unavailable." });
       }
-      return next(error);
+      // Staging/dev/test: shared limiter unavailable — fall back to in-memory
+      // rate limiting instead of failing the request. Surface the issue in logs
+      // for operators without masking it silently.
+      console.error("Shared rate limiter unavailable, falling back to in-memory:", {
+        error: error?.message || String(error),
+      });
+      let retryAfterSeconds = 0;
+      for (const key of keys) {
+        const result = await consumeLocal(key);
+        if (!result?.allowed) {retryAfterSeconds = Math.max(retryAfterSeconds, result?.retryAfterSeconds || 1);}
+      }
+      if (retryAfterSeconds) {
+        res.setHeader("Retry-After", String(retryAfterSeconds));
+        return res.status(429).json({ success: false, code: "LOGIN_RATE_LIMITED", message: "Too many sign-in attempts. Try again later." });
+      }
+      return next();
     }
   };
 }
