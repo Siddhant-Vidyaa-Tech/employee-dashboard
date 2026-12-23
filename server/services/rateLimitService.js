@@ -102,6 +102,7 @@ async function createMongoRateLimitService({
         upsert: true,
         new: true,
         let: { now: time, resetAt },
+        updatePipeline: true,
       },
     );
 

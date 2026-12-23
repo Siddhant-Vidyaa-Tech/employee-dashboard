@@ -88,7 +88,7 @@ app.use((error, _req, res, _next) => {
       : error?.code === 11000
         ? 409
         : 500;
-  if (status >= 500) {console.error("Request failed:", { name: error?.name || "Error", code: error?.code });}
+  if (status >= 500) {console.error("Request failed:", { name: error?.name || "Error", code: error?.code, stack: error?.stack });}
   return res.status(status).json({
     success: false,
     code: status >= 500 ? "INTERNAL_ERROR" : (error?.code || "REQUEST_FAILED"),
