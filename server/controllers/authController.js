@@ -1,4 +1,4 @@
-const { verifyCredentials, createSession, getSessionTtlSeconds, revokeSession, hashToken } = require("../services/authService");
+const { verifyCredentials, createSession, getSessionTtlSeconds, revokeSession, hashToken, DEFAULT_SESSION_TTL_SECONDS } = require("../services/authService");
 const Session = require("../models/Session");
 const { recordAuthEvent } = require("../services/auditService");
 const { COOKIE_NAME, COOKIE_OPTIONS } = require("../config/sessionCookie");
@@ -37,7 +37,18 @@ async function login(req, res, next) {
       return res.status(401).json({ success: false, code: "INVALID_CREDENTIALS", message: "Email or password was not accepted." });
     }
 
-    const ttlSeconds = getSessionTtlSeconds();
+    let ttlSeconds;
+    try {
+      ttlSeconds = getSessionTtlSeconds();
+    } catch (ttlError) {
+      // A malformed SESSION_TTL_SECONDS must not take down every login.
+      // Surface the configuration problem in the logs, then fall back to the
+      // safe default TTL instead of returning 500 on every sign-in attempt.
+      console.error("Invalid SESSION_TTL_SECONDS; falling back to default session TTL:", {
+        error: ttlError?.message || String(ttlError),
+      });
+      ttlSeconds = DEFAULT_SESSION_TTL_SECONDS;
+    }
     const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
     const token = await createSession({
       userId: user._id,
