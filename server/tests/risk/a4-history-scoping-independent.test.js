@@ -58,15 +58,18 @@ function makeFilteredRepo(allRevisions = []) {
         items = items.filter((r) => String(r.employeeRecordId) === String(filter.employeeRecordId));
       }
       if (filter?.$or) {
-        const projectIds =
-          filter.$or.find((c) => c.projectId)?.projectId?.$in || [];
-        const subProjectIds =
-          filter.$or.find((c) => c.subProjectId)?.subProjectId?.$in || [];
-        items = items.filter(
-          (r) =>
-            (projectIds.length > 0 && projectIds.includes(String(r.projectId))) ||
-            (subProjectIds.length > 0 && subProjectIds.includes(String(r.subProjectId)))
-        );
+        const pairs = filter.$or.map((clause) => {
+          const projectIds = clause.projectId?.$in || (clause.projectId !== null && clause.projectId !== undefined ? [clause.projectId] : []);
+          const subProjectIds = clause.subProjectId?.$in || (clause.subProjectId !== null && clause.subProjectId !== undefined ? [clause.subProjectId] : []);
+          return {
+            projectIds: projectIds.map(String),
+            subProjectIds: subProjectIds.map(String),
+          };
+        });
+        items = items.filter((revision) => pairs.some(({ projectIds, subProjectIds }) =>
+          projectIds.includes(String(revision.projectId)) &&
+          subProjectIds.includes(String(revision.subProjectId))
+        ));
       }
       items = items.sort((a, b) => b.revisionNumber - a.revisionNumber);
       const total = items.length;
@@ -81,7 +84,7 @@ function makeFilteredRepo(allRevisions = []) {
     async findEmployeeByUserId(userId) {
       return { _id: "emp-1", userId, employmentStatus: "Active", onboardingStatus: "Active" };
     },
-    async assignmentsForEmployee(employeeRecordId, date) {
+    async assignmentsForEmployee() {
       return [
         { _id: "asg-1", projectId: "proj-1", subProjectId: "sub-1", status: "Active" },
       ];
@@ -109,6 +112,8 @@ test("A4: history() QC sees only assigned project/sub-project records", async ()
     makeRevision({ _id: "rev-1", projectId: "proj-1", subProjectId: "sub-1", revisionNumber: 1 }),
     makeRevision({ _id: "rev-2", projectId: "proj-99", subProjectId: "sub-99", revisionNumber: 2 }),
     makeRevision({ _id: "rev-3", projectId: "proj-1", subProjectId: "sub-1", revisionNumber: 3 }),
+    makeRevision({ _id: "rev-sibling", projectId: "proj-1", subProjectId: "sub-99", revisionNumber: 4 }),
+    makeRevision({ _id: "rev-cross", projectId: "proj-99", subProjectId: "sub-1", revisionNumber: 5 }),
   ];
   const repo = makeFilteredRepo(revs);
   const svc = new ProductionService({ repository: repo });
@@ -122,6 +127,8 @@ test("A4: history() PM sees only assigned project records", async () => {
   const revs = [
     makeRevision({ _id: "rev-1", projectId: "proj-1", subProjectId: "sub-1", revisionNumber: 1 }),
     makeRevision({ _id: "rev-2", projectId: "proj-99", subProjectId: "sub-99", revisionNumber: 2 }),
+    makeRevision({ _id: "rev-sibling", projectId: "proj-1", subProjectId: "sub-99", revisionNumber: 3 }),
+    makeRevision({ _id: "rev-cross", projectId: "proj-99", subProjectId: "sub-1", revisionNumber: 4 }),
   ];
   const repo = makeFilteredRepo(revs);
   const svc = new ProductionService({ repository: repo });
@@ -129,6 +136,7 @@ test("A4: history() PM sees only assigned project records", async () => {
   const result = await svc.history(1, 50, actor);
   assert.equal(result.total, 1);
   assert.equal(result.items[0].projectId, "proj-1");
+  assert.ok(result.items.every((r) => r.projectId === "proj-1" && r.subProjectId === "sub-1"));
 });
 
 test("A4: history() HR sees all records (no filter)", async () => {

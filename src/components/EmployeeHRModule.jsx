@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '../lib/apiClient';
 import './styles/employee-hr.css';
 import './styles/employee-hr-overrides.css';
@@ -29,11 +29,35 @@ export default function EmployeeHRModule({ user, onSignOut, onChangePassword, on
   const [editingId, setEditingId] = useState('');
   const [selfEditing, setSelfEditing] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
+  const [invitationLink, setInvitationLink] = useState("");
+  const [invitationTarget, setInvitationTarget] = useState("");
   const [rejectReason, setRejectReason] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const invitationGen = useRef(0);
+
+  // Stale-link hygiene: invalidate the invitation generation on navigation
+  // (tab change), target change, or email change so late responses from a
+  // superseded send are dropped even after the state setter runs.
+  useEffect(() => {
+    setInvitationLink("");
+    setInvitationTarget("");
+    invitationGen.current += 1;
+  }, [tab]);
+
+  useEffect(() => {
+    setInvitationLink("");
+    setInvitationTarget("");
+    invitationGen.current += 1;
+  }, [selected]);
+
+  useEffect(() => {
+    invitationGen.current += 1;
+    setInvitationLink("");
+    setInvitationTarget("");
+  }, [inviteEmail]);
 
   const loadDirectory = useCallback(async (overrides = {}) => {
     const params = new URLSearchParams(Object.entries({ ...query, ...overrides }).filter(([, value]) => value !== '' && value !== null && value !== undefined));
@@ -122,13 +146,26 @@ export default function EmployeeHRModule({ user, onSignOut, onChangePassword, on
 
   const sendInvitation = async () => {
     const target = inviteEmail.trim() || selected?.email;
-    if (!target) { setError('Enter the account email for the invitation.'); return; }
-    setSaving(true); setError(''); setNotice('');
+    if (!target) { setError("Enter the account email for the invitation."); return; }
+    const gen = ++invitationGen.current;
+    setSaving(true); setError(""); setNotice("");
+    setInvitationLink(""); setInvitationTarget(target);
     try {
-      await api.post('/api/v1/auth/invitations', { email: target, role: selected.invitationRole || 'Employee', employeeRecordId: selected._id });
-      setNotice('Invitation sent. The account becomes active when the employee accepts it.');
-    } catch (requestError) { setError(requestError?.message || 'Invitation could not be sent.'); }
+      const result = await api.post("/api/v1/auth/invitations", { email: target, role: selected.invitationRole || "Employee", employeeRecordId: selected._id });
+      // Drop late responses whose generation was invalidated by navigation,
+      // target change, or email change before the response arrived.
+      if (invitationGen.current !== gen) { return; }
+      if (user?.role === "Admin" && typeof result?.invitationLink === "string") {
+        setInvitationLink(result.invitationLink);
+      }
+      setNotice(result?.message || "Invitation sent. The account becomes active when the employee accepts it.");
+    } catch (requestError) { setError(requestError?.message || "Invitation could not be sent."); }
     finally { setSaving(false); }
+  };
+
+  const copyInvitation = async () => {
+    try { await navigator.clipboard.writeText(invitationLink); setInvitationLink(""); setInvitationTarget(""); setNotice("Invitation link copied securely."); }
+    catch { setError("Clipboard access was denied. Send a new invitation if needed."); }
   };
 
   const suspendAccount = async () => {
@@ -202,6 +239,7 @@ export default function EmployeeHRModule({ user, onSignOut, onChangePassword, on
         <header className="ems-topbar"><div><small>EMPLOYEE MANAGEMENT</small><h1>{isEmployee ? 'My employee profile' : tab === 'overview' ? 'HR workspace' : tab === 'directory' ? 'Employee directory' : tab === 'register' ? 'Employee registration' : 'Employee profile'}</h1></div><button className="ems-refresh" onClick={() => load()} disabled={loading}>Refresh</button></header>
         <section className="ems-content">
           {notice && <div className="ems-alert success" role="status">{notice}</div>}
+          {user?.role === 'Admin' && invitationLink && <button className="ems-secondary" onClick={copyInvitation}>Copy staging invitation link</button>}
           {error && <div className="ems-alert error" role="alert">{error}</div>}
           {loading ? <div className="ems-loading" role="status">Loading employee information…</div> : null}
 

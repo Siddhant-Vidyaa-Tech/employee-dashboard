@@ -17,6 +17,15 @@ const INVITATION_TTL_MS = 48 * 60 * 60 * 1000;
 const RESET_TTL_MS = 30 * 60 * 1000;
 const TOKEN_BYTES = 32;
 const emailService = createSecurityEmailService();
+function stagingLinkEnabled(req) {
+  return process.env.NODE_ENV === "staging"
+    && process.env.EMS_DEPLOYMENT_ENV === "staging"
+    && process.env.EMS_STAGING_INVITATION_LINK_ENABLED === "true"
+    && process.env.RENDER_SERVICE_ID === process.env.EMS_STAGING_RENDER_SERVICE_ID
+    && Boolean(process.env.EMS_STAGING_RENDER_SERVICE_ID)
+    && !process.env.SECURITY_EMAIL_ENDPOINT && !process.env.SECURITY_EMAIL_API_KEY
+    && req.auth?.role === "Admin";
+}
 
 function normalizedEmail(value) {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
@@ -116,10 +125,36 @@ async function createInvitation(req, res, next) {
         text: `Use this one-time invitation link before it expires: ${link}`,
       });
     } catch (deliveryError) {
+      if (deliveryError.code === "EMAIL_DELIVERY_NOT_CONFIGURED" && stagingLinkEnabled(req)) {
+        // Staging-only: email service not configured. Return the invitation link
+        // so the operator can deliver it manually. Keep the invitation valid.
+        try {
+          await recordAuthEvent({
+            userId: req.auth.userId,
+            action: "INVITATION_MANUAL_LINK_ISSUED",
+            contextCode: "STAGING_MANUAL_DELIVERY",
+            outcome: "EMAIL_DELIVERY_NOT_CONFIGURED",
+          });
+        } catch (auditError) {
+          await Invitation.updateOne({ _id: invitation._id, acceptedAt: null }, { $set: { revokedAt: new Date() } });
+          throw auditError;
+        }
+        const link = appLink("accept-invitation", token);
+        return res.set("Cache-Control", "no-store").status(202).json({ success: true, message: "Staging invitation created. Copy the link securely.", invitationLink: link });
+      }
+      const deliveryFailure = deliveryError instanceof Error ? deliveryError : new Error("Security email delivery failed");
+      deliveryFailure.status = 503;
+      deliveryFailure.code = deliveryFailure.code || "EMAIL_DELIVERY_FAILED";
       await Invitation.updateOne({ _id: invitation._id, acceptedAt: null }, { $set: { revokedAt: new Date() } });
       await recordAuthEvent({ userId: req.auth.userId, action: "INVITATION_DELIVERY_FAILED", outcome: "FAILURE", contextCode: "DELIVERY_FAILED" }).catch(() => {});
-      throw deliveryError;
+      throw deliveryFailure;
     }
+    await recordAuthEvent({
+      userId: req.auth.userId,
+      action: "INVITATION_DELIVERY_SENT",
+      contextCode: "CONFIGURED_PROVIDER",
+      outcome: "SUCCESS",
+    }).catch((auditError) => console.error("Invitation delivery audit write failed:", { name: auditError?.name || "Error", code: auditError?.code }));
     return res.status(202).json({ success: true, message: "Invitation sent." });
   } catch (error) {
     return next(error);
@@ -131,7 +166,7 @@ async function revokeInvitation(req, res, next) {
     const invitation = await Invitation.findOneAndUpdate(
       { _id: req.params.invitationId, acceptedAt: null, revokedAt: null },
       { $set: { revokedAt: new Date() } },
-      { new: true, projection: { _id: 1, inviterUserId: 1 } }
+      { returnDocument: "after", projection: { _id: 1, inviterUserId: 1 } }
     );
     if (!invitation) {return res.status(404).json({ success: false, code: "INVITATION_NOT_FOUND", message: "Invitation was not found or is no longer pending." });}
     await recordAuthEvent({ userId: req.auth.userId, action: "INVITATION_REVOKED", contextCode: "INVITATION_REVOKED" });
@@ -167,10 +202,36 @@ async function resendInvitation(req, res, next) {
       const link = appLink("accept-invitation", token);
       await emailService.send({ to: previous.emailNormalized, subject: "Your Vidyaa Tech EMS invitation", text: `Use this one-time invitation link before it expires: ${link}` });
     } catch (deliveryError) {
+      if (deliveryError.code === "EMAIL_DELIVERY_NOT_CONFIGURED" && stagingLinkEnabled(req)) {
+        // Staging-only: email service not configured. Keep the replacement
+        // invitation valid and return its link only after recording the event.
+        try {
+          await recordAuthEvent({
+            userId: req.auth.userId,
+            action: "INVITATION_MANUAL_LINK_ISSUED",
+            contextCode: "STAGING_RESEND_MANUAL_DELIVERY",
+            outcome: "EMAIL_DELIVERY_NOT_CONFIGURED",
+          });
+        } catch (auditError) {
+          await Invitation.updateOne({ _id: replacement._id, acceptedAt: null }, { $set: { revokedAt: new Date() } });
+          throw auditError;
+        }
+        const link = appLink("accept-invitation", token);
+        return res.set("Cache-Control", "no-store").status(202).json({ success: true, message: "Staging invitation created. Copy the link securely.", invitationLink: link });
+      }
+      const deliveryFailure = deliveryError instanceof Error ? deliveryError : new Error("Security email delivery failed");
+      deliveryFailure.status = 503;
+      deliveryFailure.code = deliveryFailure.code || "EMAIL_DELIVERY_FAILED";
       await Invitation.updateOne({ _id: replacement._id, acceptedAt: null }, { $set: { revokedAt: new Date() } });
       await recordAuthEvent({ userId: req.auth.userId, action: "INVITATION_DELIVERY_FAILED", outcome: "FAILURE", contextCode: "DELIVERY_FAILED" }).catch(() => {});
-      throw deliveryError;
+      throw deliveryFailure;
     }
+    await recordAuthEvent({
+      userId: req.auth.userId,
+      action: "INVITATION_DELIVERY_SENT",
+      contextCode: "RESEND_CONFIGURED_PROVIDER",
+      outcome: "SUCCESS",
+    }).catch((auditError) => console.error("Invitation delivery audit write failed:", { name: auditError?.name || "Error", code: auditError?.code }));
     return res.status(202).json({ success: true, message: "A replacement invitation was sent." });
   } catch (error) { return next(error); }
 }
@@ -374,4 +435,4 @@ async function logoutAll(req, res, next) {
   } catch (error) { return next(error); }
 }
 
-module.exports = { createInvitation, revokeInvitation, resendInvitation, acceptInvitation, requestPasswordReset, completePasswordReset, changePassword, logoutAll, requireProvisioningConfig, provisioningEnabled };
+module.exports = { createInvitation, revokeInvitation, resendInvitation, acceptInvitation, requestPasswordReset, completePasswordReset, changePassword, logoutAll, requireProvisioningConfig, provisioningEnabled, stagingLinkEnabled };

@@ -27,7 +27,30 @@ class ProductionRepository {
   async assignmentsForEmployee(employeeRecordId, date) { return EmployeeAssignment.find({ employeeRecordId, effectiveStartDate: { $lte: date }, $or: [{ effectiveEndDate: { $gte: date } }, { effectiveEndDate: null }, { effectiveEndDate: { $exists: false } }], status: { $in: ["Active", "Scheduled"] } }).populate("projectId", "projectCode projectName").populate("subProjectId", "subProjectCode subProjectName unitCode").lean(); }
   async detail(id, employeeRecordId) { if (!mongoose.isValidObjectId(id)) {return null;} return Production.findOne({ _id: id, employeeRecordId }).lean(); }
   async assignmentsInPeriod(employeeRecordId, startDate, endDate) { return EmployeeAssignment.find({ employeeRecordId, effectiveStartDate: { $lte: endDate }, $or: [{ effectiveEndDate: { $gte: startDate } }, { effectiveEndDate: null }, { effectiveEndDate: { $exists: false } }], status: { $in: ["Active", "Scheduled"] } }).lean(); }
-  async revisions(arg1, arg2) { const Revision=require("../models/ProductionRevision"); let filter = {}; let options = {}; if (arguments.length === 2) { filter = arg1 || {}; options = arg2; } else { options = arg1 || {}; filter = { ...options }; delete filter.page; delete filter.limit; } const { page = 1, limit = 50 } = options; return Promise.all([Revision.find(filter).sort({ revisionNumber: -1 }).skip((page - 1) * limit).limit(limit).lean(), Revision.countDocuments(filter)]).then(([items, total]) => ({ items, total, page, limit, pages: Math.ceil(total / limit) })); }
+  async revisions(arg1, arg2) {
+    const Revision = require("../models/ProductionRevision");
+    let filter = {};
+    let options = {};
+    if (arguments.length === 2) {
+      filter = arg1 || {};
+      options = arg2 || {};
+    } else {
+      options = arg1 || {};
+      filter = { ...options };
+      delete filter.page;
+      delete filter.limit;
+      delete filter.projection;
+    }
+    const { page = 1, limit = 50, projection } = options;
+    const query = Revision.find(filter);
+    if (projection === "qc") {
+      query.select("_id productionRecordId revisionNumber productionDate submissionStatus submittedQuantity unitCode submittedAt updatedAt");
+    }
+    return Promise.all([
+      query.sort({ revisionNumber: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Revision.countDocuments(filter),
+    ]).then(([items, total]) => ({ items, total, page, limit, pages: Math.ceil(total / limit) }));
+  }
   async holidaysInPeriod(calendarId, startDate, endDate) {
     return CalendarHoliday.find({ workingCalendarId: calendarId, date: { $gte: startDate, $lte: endDate } }).lean();
   }

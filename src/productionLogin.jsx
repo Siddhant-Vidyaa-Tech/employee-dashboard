@@ -4,6 +4,7 @@ import LoginPage from './components/LoginPage';
 import AccountActionPage from './components/AccountActionPage';
 import EmployeeHRModule from './components/EmployeeHRModule';
 import ProjectManagementModule from './components/ProjectManagementModule';
+import QCDashboard from "./components/QCDashboard";
 import { api, ApiError } from './lib/apiClient';
 
 const VALID_ROLES = new Set(['Admin', 'HR', 'Project Manager', 'QC', 'Employee']);
@@ -195,8 +196,8 @@ function ProductionLogin() {
   if (status === 'authenticated' && user) {
     return (
       <>
-        {user.role === 'QC'
-          ? <section className="login-card" role="status"><h1 className="login-title">QC workspace</h1><p>The QC workflow is not part of this milestone yet. Your account is signed in, and project or employee data is not exposed here.</p><button className="login-button" type="button" onClick={handleLogout}>Sign out</button><button className="forgot-link" type="button" onClick={() => setChangePasswordOpen(true)}>Change password</button></section>
+        {user.role === "QC"
+          ? <QCDashboard user={user} onSignOut={handleLogout} onChangePassword={() => { setError(""); setChangePasswordOpen(true); }} />
           : user.role === 'Project Manager' || (user.role === 'Admin' && workspace === 'projects')
           ? <ProjectManagementModule user={user} onSignOut={handleLogout} onChangePassword={() => { setError(''); setChangePasswordOpen(true); }} onSwitchPeople={user.role === 'Admin' ? () => setWorkspace('people') : undefined} />
           : <EmployeeHRModule user={user} onSignOut={handleLogout} onChangePassword={() => { setError(''); setChangePasswordOpen(true); }} onSwitchProjects={user.role === 'Admin' ? () => setWorkspace('projects') : undefined} />}

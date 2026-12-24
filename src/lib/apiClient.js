@@ -1,7 +1,7 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+const _viteEnv = typeof import.meta.env === "object" && import.meta.env !== null ? import.meta.env : {};
+const API_BASE_URL = (_viteEnv.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 
-
-export const IS_DEV_MOCK_MODE = import.meta.env.DEV && import.meta.env.VITE_LOCAL_INTEGRATION_PREVIEW !== "true";
+export const IS_DEV_MOCK_MODE = !!( _viteEnv.DEV && _viteEnv.VITE_LOCAL_INTEGRATION_PREVIEW !== "true" );
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = "REQUEST_FAILED", details } = {}) {

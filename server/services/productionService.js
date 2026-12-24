@@ -347,30 +347,53 @@ class ProductionService {
     } else if (actor && (actor.role === "QC" || actor.role === "Project Manager")) {
       const findEmployeeByUserId = this.repository.findEmployeeByUserId;
       const assignmentsForEmployee = this.repository.assignmentsForEmployee;
-      if (!findEmployeeByUserId || !assignmentsForEmployee) {
-        // Repository does not support scoping — return all (no filter)
-      } else {
-        const employee = await findEmployeeByUserId.call(this.repository, actor.userId);
-        if (!employee) {
-          // No linked employee — no scoped history
-          return { items: [], total: 0, page: pageNum, limit: limitNum, pages: 0 };
-        }
-        const assignments = await assignmentsForEmployee.call(this.repository, employee._id, new Date().toISOString().slice(0, 10));
-        const projectIds = new Set(assignments.map((a) => String(a.projectId)));
-        const subProjectIds = new Set(assignments.map((a) => String(a.subProjectId)));
-        if (projectIds.size > 0 || subProjectIds.size > 0) {
-          filter.$or = [];
-          if (projectIds.size > 0) {filter.$or.push({ projectId: { $in: [...projectIds] } });}
-          if (subProjectIds.size > 0) {filter.$or.push({ subProjectId: { $in: [...subProjectIds] } });}
-        }
-        // If no assignments, no filter (return all)
+      if (typeof findEmployeeByUserId !== "function" || typeof assignmentsForEmployee !== "function") {
+        return { items: [], total: 0, page: pageNum, limit: limitNum, pages: 0 };
       }
+      const employee = await findEmployeeByUserId.call(this.repository, actor.userId);
+      if (!employee) {
+        return { items: [], total: 0, page: pageNum, limit: limitNum, pages: 0 };
+      }
+      const assignments = await assignmentsForEmployee.call(this.repository, employee._id, new Date().toISOString().slice(0, 10));
+      if (!Array.isArray(assignments)) {
+        return { items: [], total: 0, page: pageNum, limit: limitNum, pages: 0 };
+      }
+      const scopedPairsByKey = new Map();
+      const assignmentId = (value) => {
+        if (typeof value === "string") {return value.trim() || null;}
+        if (value instanceof mongoose.Types.ObjectId) {return value.toHexString();}
+        if (value && typeof value === "object" && !Array.isArray(value) && value._id && value._id !== value) {
+          return assignmentId(value._id);
+        }
+        return null;
+      };
+      for (const assignment of assignments) {
+        if (!assignment || typeof assignment !== "object" || Array.isArray(assignment)) {continue;}
+        const projectId = assignmentId(assignment.projectId);
+        const subProjectId = assignmentId(assignment.subProjectId);
+        if (projectId && subProjectId) {
+          scopedPairsByKey.set(`${projectId}:${subProjectId}`, { projectId, subProjectId });
+        }
+      }
+      const scopedPairs = [...scopedPairsByKey.values()];
+      if (scopedPairs.length === 0) {
+        return { items: [], total: 0, page: pageNum, limit: limitNum, pages: 0 };
+      }
+      filter.$or = scopedPairs.map(({ projectId, subProjectId }) => ({
+        projectId: { $in: [projectId] },
+        subProjectId: { $in: [subProjectId] },
+      }));
     }
     // null actor, HR, Admin: no filter (all history)
     const hasFilter = Object.keys(filter).length > 0;
+    const options = {
+      page: pageNum,
+      limit: limitNum,
+      ...(actor?.role === "QC" ? { projection: "qc" } : {}),
+    };
     return hasFilter
-      ? this.repository.revisions(filter, { page: pageNum, limit: limitNum })
-      : this.repository.revisions({ page: pageNum, limit: limitNum });
+      ? this.repository.revisions(filter, options)
+      : this.repository.revisions(options);
   }
   async payroll(employeeRecordId, monthStart, monthEnd) {
     if (!employeeRecordId || !mongoose.isValidObjectId(employeeRecordId)) {throw err(400, "VALIDATION_ERROR", "employeeRecordId is required.");}
