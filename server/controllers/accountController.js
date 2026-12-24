@@ -87,7 +87,7 @@ async function createInvitation(req, res, next) {
     await Invitation.updateMany({ emailNormalized: targetEmail, acceptedAt: null, revokedAt: null, expiresAt: { $lte: now } }, { $set: { revokedAt: now } });
     const [existingUser, employee, existingInvitation] = await Promise.all([
       User.findOne({ emailNormalized: targetEmail }).select("_id"),
-      hasEmployeeRecord ? Employee.findById(employeeRecordId).select("_id userId") : Promise.resolve(null),
+      hasEmployeeRecord ? Employee.findById(employeeRecordId).select("_id userId onboardingStatus") : Promise.resolve(null),
       Invitation.findOne({ emailNormalized: targetEmail, acceptedAt: null, revokedAt: null, expiresAt: { $gt: new Date() } }),
     ]);
     if (existingUser) {return res.status(409).json({ success: false, code: "ACCOUNT_EXISTS", message: "An account already exists for this email." });}
